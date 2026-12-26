@@ -202,6 +202,19 @@ python3 tests/ui_test.py    # requer playwright + chromium
 
 ---
 
+## 7.1 Publicação num endereço permanente
+
+Ficheiros prontos: `Dockerfile`, `render.yaml`, `.env.example`. Guia passo a passo (Neon + Render) em
+`deploy/DEPLOY.md`. Resumo:
+
+1. PostgreSQL gerido na Neon → copiar a connection string (`?sslmode=require`).
+2. Serviço Docker no Render a partir do repositório, com `DATABASE_URL` nas variáveis de ambiente.
+3. As migrações e o catálogo de acordes são criados no primeiro arranque; criar a conta do
+   proprietário imediatamente.
+4. Migrar dados existentes por backup JSON em modo «Juntar».
+
+Sem `DATABASE_URL`, a aplicação continua a usar o PostgreSQL embutido (modo local/preview).
+
 ## 8. Evolução segura (sem perder dados)
 
 1. Exportar backup em Definições → Cópias de segurança (JSON, opcionalmente com ficheiros).
