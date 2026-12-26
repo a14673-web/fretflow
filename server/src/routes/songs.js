@@ -4,6 +4,7 @@ import {
   wrap, str, strArray, int, bool, enumValue, uuid, dateOnly, bad, notFound, ApiError,
 } from '../lib/http.js'
 import { logEvent } from '../lib/activity.js'
+import { WORK_INDEX } from '../content/artists.mjs'
 
 const router = Router()
 
@@ -43,6 +44,54 @@ function songPayload(b) {
     techniques: strArray(b.techniques, 'Técnicas', { maxItems: 30, maxLen: 60 }),
     notes: str(b.notes, 'Observações', { max: 8000 }),
     source_url: str(b.sourceUrl, 'Link', { max: 1000 }),
+    catalogSongId: str(b.catalogSongId, 'Obra do catálogo', { max: 120 }),
+    catalogArtistSlug: str(b.catalogArtistSlug, 'Artista do catálogo', { max: 120 }),
+    contentKind: enumValue(b.contentKind, ['song', 'riff', 'solo'], 'Tipo de conteúdo', 'song'),
+    rhythmPattern: str(b.rhythmPattern, 'Padrão rítmico', { max: 80 }),
+  }
+}
+
+/** Preenche o corpo do pedido com metadados do catálogo ANTES da validação. */
+function withCatalogDefaults(body = {}) {
+  const id = body.catalogSongId
+  if (!id) return body
+  const work = WORK_INDEX.get(id)
+  if (!work) throw bad('Essa obra não existe no catálogo.', 422)
+  return {
+    ...body,
+    title: body.title || work.title,
+    artist: body.artist || work.artist,
+    album: body.album || work.album || undefined,
+    genre: body.genre || (work.genres ?? [])[0] || undefined,
+    techniques: body.techniques?.length ? body.techniques : (work.techniques ?? []),
+    chords: body.chords?.length ? body.chords : (work.chords ?? []),
+    bpm: body.bpm ?? work.bpm ?? undefined,
+    capo: body.capo ?? work.capo ?? undefined,
+    songKey: body.songKey || work.key || undefined,
+    contentKind: work.kind ?? 'song',
+    catalogArtistSlug: body.catalogArtistSlug || work.artistSlug || undefined,
+  }
+}
+
+/** Completa os dados em falta com os metadados verificados do catálogo. */
+function applyCatalog(p) {
+  if (!p.catalogSongId) return p
+  const work = WORK_INDEX.get(p.catalogSongId)
+  if (!work) throw bad('Essa obra não existe no catálogo.', 422)
+  return {
+    ...p,
+    title: p.title || work.title,
+    artist: p.artist || work.artist,
+    album: p.album || work.album || null,
+    genre: p.genre || (work.genres ?? [])[0] || null,
+    techniques: p.techniques.length ? p.techniques : (work.techniques ?? []),
+    chords: p.chords.length ? p.chords : (work.chords ?? []),
+    bpm: p.bpm ?? (work.bpm ?? null),
+    capo: p.capo ?? (work.capo ?? 0),
+    song_key: p.song_key || work.key || null,
+    contentKind: p.contentKind || work.kind || 'song',
+    catalogArtistSlug: p.catalogArtistSlug || work.artistSlug || null,
+    catalogSongId: work.id,
   }
 }
 
@@ -116,19 +165,22 @@ router.get('/:id', wrap(async (req, res) => {
 }))
 
 router.post('/', wrap(async (req, res) => {
-  const p = songPayload(req.body ?? {})
+  const p = songPayload(withCatalogDefaults(req.body ?? {}))
+  const pc = applyCatalog(p)
   const created = await tx(req.userId, async (client) => {
     const r = await client.query(
       `INSERT INTO songs (user_id, title, artist, album, cover_url, genre, tuning, capo, song_key, bpm,
          difficulty, difficulty_source, status, is_favorite, chords, progression, rhythm, techniques, notes, source_url,
+         catalog_song_id, catalog_artist_slug, content_kind, rhythm_pattern,
          started_at, mastered_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,
          CASE WHEN $13 = 'learning' THEN CURRENT_DATE END,
          CASE WHEN $13 = 'known' THEN now() END)
        RETURNING *`,
       [req.userId, p.title, p.artist, p.album, p.cover_url, p.genre, p.tuning, p.capo, p.song_key, p.bpm,
         p.difficulty, p.difficulty_source, p.status, p.is_favorite, p.chords, p.progression, p.rhythm,
-        p.techniques, p.notes, p.source_url],
+        p.techniques, p.notes, p.source_url, p.catalogSongId ?? null, p.catalogArtistSlug ?? null,
+        p.contentKind ?? 'song', p.rhythmPattern ?? null],
     )
     const song = r.rows[0]
     await client.query(
@@ -149,7 +201,8 @@ router.post('/', wrap(async (req, res) => {
 
 router.put('/:id', wrap(async (req, res) => {
   const id = uuid(req.params.id)
-  const p = songPayload(req.body ?? {})
+  const p = songPayload(withCatalogDefaults(req.body ?? {}))
+  const pc = applyCatalog(p)
   const rows = await tx(req.userId, async (client) => {
     const before = await client.query('SELECT * FROM songs WHERE id = $1 AND user_id = $2 FOR UPDATE', [id, req.userId])
     if (!before.rowCount) throw notFound('Música não encontrada.')
@@ -162,9 +215,9 @@ router.put('/:id', wrap(async (req, res) => {
          mastered_at = CASE WHEN $14 = 'known' AND mastered_at IS NULL THEN now()
                             WHEN $14 <> 'known' THEN NULL ELSE mastered_at END
        WHERE id = $1 AND user_id = $2 RETURNING *`,
-      [id, req.userId, p.title, p.artist, p.album, p.cover_url, p.genre, p.tuning, p.capo, p.song_key, p.bpm,
-        p.difficulty, p.difficulty_source, p.status, p.is_favorite, p.chords, p.progression, p.rhythm,
-        p.techniques, p.notes, p.source_url],
+      [id, req.userId, pc.title, pc.artist, pc.album, p.cover_url, p.genre, p.tuning, p.capo, p.song_key, p.bpm,
+        pc.difficulty, pc.difficulty_source, pc.status, p.is_favorite, pc.chords, pc.progression, pc.rhythm,
+        pc.techniques, pc.notes, pc.source_url],
     )
     if (prev.status !== p.status) {
       await client.query(

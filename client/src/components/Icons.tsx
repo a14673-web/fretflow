@@ -6,6 +6,7 @@ type IconName =
   | 'music' | 'chevronRight' | 'chevronDown' | 'trash' | 'edit' | 'download' | 'upload' | 'close'
   | 'mic' | 'timer' | 'flag' | 'logout' | 'guitar' | 'list' | 'info' | 'warning' | 'cloud' | 'refresh'
   | 'link' | 'arrowLeft' | 'zoomIn' | 'zoomOut' | 'loop' | 'save' | 'folder' | 'sparkle'
+  | 'bolt' | 'wave' | 'layers'
 
 const PATHS: Record<IconName, string> = {
   home: 'M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5',
@@ -19,6 +20,9 @@ const PATHS: Record<IconName, string> = {
   settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8.4-3a8.4 8.4 0 0 0-.1-1.3l2-1.5-2-3.4-2.3 1a8 8 0 0 0-2.2-1.3L15.4 3h-4l-.4 2.4A8 8 0 0 0 8.8 6.7l-2.3-1-2 3.4 2 1.5A8.4 8.4 0 0 0 6.4 12c0 .4 0 .9.1 1.3l-2 1.5 2 3.4 2.3-1a8 8 0 0 0 2.2 1.3l.4 2.5h4l.4-2.5a8 8 0 0 0 2.2-1.3l2.3 1 2-3.4-2-1.5c.1-.4.1-.9.1-1.3Z',
   plus: 'M12 5v14M5 12h14',
   search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.5-4.5',
+  bolt: 'm13 2-8 12h5l-1 8 8-12h-5l1-8Z',
+  wave: 'M2 12h3l2-7 3 14 3-11 2 4h5',
+  layers: 'm12 3 9 5-9 5-9-5 9-5Zm9 9-9 5-9-5m18 4-9 5-9-5',
   star: 'm12 3.5 2.7 5.6 6.1.9-4.4 4.3 1 6-5.4-2.9-5.4 2.9 1-6L3.2 10l6.1-.9L12 3.5Z',
   starFill: 'm12 3.5 2.7 5.6 6.1.9-4.4 4.3 1 6-5.4-2.9-5.4 2.9 1-6L3.2 10l6.1-.9L12 3.5Z',
   check: 'm4 12.5 5 5L20 6.5',

@@ -44,6 +44,15 @@ export interface Settings {
 }
 
 export interface Song {
+  catalog_song_id: string | null
+  catalog_artist_slug: string | null
+  content_kind: 'song' | 'riff' | 'solo'
+  rhythm_pattern: string | null
+  rhythm_verified: boolean
+  capo_verified: boolean
+  tuning_verified: boolean
+  work_verified: boolean
+  difficulty_auto: { level: number | null; label: string; factors: string[]; confidence: string } | null
   id: string
   title: string
   artist: string | null

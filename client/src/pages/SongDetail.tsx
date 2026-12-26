@@ -11,6 +11,7 @@ import {
   SONG_STATUS_LABEL, SECTION_KIND_LABEL, SECTION_STATUS_LABEL, formatDate, formatDuration,
   formatDateTime, initials, relativeTime,
 } from '../lib/format'
+import { ChordChip } from '../components/ChordChip'
 import type {
   ContentFile, Profile, SectionKind, SectionStatus, Song, SongSection, StatusHistoryEntry,
 } from '../lib/types'
@@ -119,7 +120,11 @@ export function SongDetailPage() {
               {SONG_STATUS_LABEL[song.status]}
             </span>
             {song.song_key && <span className="chip">Tonalidade: {song.song_key}</span>}
-            {song.capo > 0 && <span className="chip">Capotraste {song.capo}ª</span>}
+            {song.capo > 0 && (
+              <span className="chip" title={song.capo_verified ? 'Confirmado para esta música' : 'Valor registado manualmente — não confirmado na fonte'}>
+                Capotraste {song.capo}ª{song.capo_verified ? '' : ' (por confirmar)'}
+              </span>
+            )}
             {song.bpm && <span className="chip">{song.bpm} BPM</span>}
             {song.difficulty && <span className="chip">Dificuldade {song.difficulty}/5 {song.difficulty_source === 'estimate' ? '(estimativa)' : ''}</span>}
             {song.is_favorite && <span className="chip accent"><Icon name="starFill" size={12} /> Favorita</span>}
@@ -160,6 +165,11 @@ export function SongDetailPage() {
             <div className="stack" style={{ gap: 10 }}>
               <DetailRow label="Afinação" value={(song.tuning ?? defaultInstrument?.tuning ?? []).join(' · ') || '—'} />
               <DetailRow label="Acordes" value={(song.chords ?? []).join(', ') || 'Não registados'} />
+              {song.rhythm_pattern && (
+                <DetailRow label="Padrão rítmico" value={
+                  <Link to={`/rhythms?p=${song.rhythm_pattern}`} className="chip click">Ver padrão com setas</Link>
+                } />
+              )}
               <DetailRow label="Progressão" value={song.progression || 'Não registada'} />
               <DetailRow label="Ritmo" value={song.rhythm || 'Não registado'} />
               <DetailRow label="Técnicas" value={(song.techniques ?? []).join(', ') || 'Não registadas'} />
@@ -186,11 +196,14 @@ export function SongDetailPage() {
               <button className="btn sm" onClick={() => setTab('sections')}>Organizar secções</button>
             </div>
             <div className="divider" />
-            <div className="row" style={{ gap: 6 }}>
-              {song.chords.map((c) => (
-                <Link key={c} to={`/chords/${encodeURIComponent(c)}`} className="chip click">{c}</Link>
-              ))}
-            </div>
+            {(song.chords ?? []).length > 0 && (
+              <>
+                <div className="tiny muted" style={{ marginBottom: 8 }}>Diagramas dos acordes desta música</div>
+                <div className="chord-inline-row">
+                  {(song.chords ?? []).map((c) => <ChordChip key={c} name={c} size={92} />)}
+                </div>
+              </>
+            )}
           </Card>
         </div>
       )}
@@ -237,7 +250,7 @@ export function SongDetailPage() {
   )
 }
 
-function DetailRow({ label, value }: { label: string; value: string }) {
+function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="row between" style={{ alignItems: 'baseline', gap: 12 }}>
       <span className="tiny muted">{label}</span>

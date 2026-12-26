@@ -20,6 +20,10 @@ import teacherRoutes from './routes/teacher.js'
 import libraryRoutes from './routes/library.js'
 import filesRoutes from './routes/files.js'
 import backupRoutes from './routes/backup.js'
+import discoverRoutes from './routes/discover.js'
+import feedRoutes from './routes/feed.js'
+import interestRoutes from './routes/interests.js'
+import { linkLegacyArtists } from './lib/artistLinks.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PORT = Number(process.env.PORT || 3000)
@@ -84,6 +88,9 @@ app.use('/api/teacher', teacherRoutes)
 app.use('/api/library', libraryRoutes)
 app.use('/api/files', filesRoutes)
 app.use('/api/backup', backupRoutes)
+app.use('/api/discover', discoverRoutes)
+app.use('/api/feed', feedRoutes)
+app.use('/api/me', interestRoutes)
 
 app.use('/api', (req, res) => res.status(404).json({ error: `Rota de API inexistente: ${req.method} ${req.originalUrl}` }))
 
@@ -132,6 +139,12 @@ async function main() {
   await ensurePostgres()
   await migrate()
   await seedChords()
+  try {
+    const linked = await linkLegacyArtists()
+    if (linked) console.log(`[artistas] ${linked} artista(s) em texto livre ligados ao catálogo`)
+  } catch (err) {
+    console.error('[artistas] não foi possível ligar artistas existentes:', err.message)
+  }
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`▶ FretFlow disponível em http://0.0.0.0:${PORT}`)
   })

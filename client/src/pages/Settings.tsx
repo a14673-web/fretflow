@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useApi, useApp, errorMessage } from '../lib/store'
+import { Link } from 'react-router-dom'
+import { ArtistPicker } from '../components/CatalogPicker'
 import { del, download, post, put, get } from '../lib/api'
 import { Card, CardTitle, Confirm, Field, InfoNote, Loading, Modal, Pills } from '../components/ui'
 import { Icon } from '../components/Icons'
@@ -16,6 +18,8 @@ const TABS = [
   { id: 'backup', label: 'Cópias de segurança' },
   { id: 'security', label: 'Segurança' },
 ] as const
+
+type FollowedArtist = { id: string; name: string; recognized: boolean; href: string | null }
 
 export function SettingsPage() {
   const [params, setParams] = useSearchParams()
@@ -41,12 +45,52 @@ export function SettingsPage() {
         ))}
       </div>
 
-      {tab === 'profile' && <ProfileTab />}
+      {tab === 'profile' && (
+        <div className="stack" style={{ gap: 18 }}>
+          <Card id="artists"><FollowedArtistsCard /></Card>
+          <ProfileTab />
+        </div>
+      )}
       {tab === 'guitar' && <GuitarTab />}
       {tab === 'preferences' && <PreferencesTab />}
       {tab === 'privacy' && <PrivacyTab />}
       {tab === 'backup' && <BackupTab />}
       {tab === 'security' && <SecurityTab />}
+    </div>
+  )
+}
+
+
+function FollowedArtistsCard() {
+  const { toast } = useApp()
+  const { data, loading, reload } = useApi<{ artists: FollowedArtist[] }>('/me/artists')
+  const followed = data?.artists ?? []
+  const removeArtist = async (id: string) => {
+    try {
+      await del(`/me/artists/${id}`)
+      toast('Artista removido.', 'success')
+      reload()
+    } catch (err) { toast(errorMessage(err), 'error') }
+  }
+  return (
+    <div className="stack" style={{ gap: 10 }}>
+      <CardTitle title="Artistas que segues" action={<span className="pill">{followed.length}</span>} />
+      <p className="muted-2" style={{ fontSize: '0.88rem', margin: 0 }}>
+        Pesquisa real no catálogo: escreve, escolhe um resultado. Só os artistas reconhecidos alimentam as
+        recomendações; os manuais ficam guardados e identificados como tal.
+      </p>
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+        {followed.map((a) => (
+          <span key={a.id} className="chip-removable" title={a.recognized ? 'Reconhecido no catálogo' : 'Registo manual'}>
+            {a.recognized ? '●' : '○'}{' '}
+            {a.href ? <Link to={a.href} style={{ color: 'inherit' }}>{a.name}</Link> : a.name}
+            <button onClick={() => void removeArtist(a.id)} aria-label={`Remover ${a.name}`}>×</button>
+          </span>
+        ))}
+        {!loading && !followed.length && <span className="tiny muted">Ainda não segues nenhum artista.</span>}
+      </div>
+      <ArtistPicker onAdded={reload} />
+      <InfoNote>● reconhecido no catálogo · ○ registo manual (sem dados verificados, não gera sugestões de obras).</InfoNote>
     </div>
   )
 }
@@ -96,6 +140,7 @@ function ProfileTab() {
   return (
     <Card>
       <CardTitle title="Perfil musical" action={busy ? <span className="chip">a guardar…</span> : null} />
+      <div className="divider" style={{ margin: '4px 0 16px' }} />
       <div className="form-grid">
         <Field label="Nome"><input className="input" value={form.displayName} onChange={(e) => setForm({ ...form, displayName: e.target.value })} /></Field>
         <Field label="Meses de experiência">
@@ -114,7 +159,7 @@ function ProfileTab() {
       <Field label="Géneros favoritos" hint="Separa por vírgulas.">
         <input className="input" value={form.genres} onChange={(e) => setForm({ ...form, genres: e.target.value })} />
       </Field>
-      <Field label="Artistas favoritos">
+      <Field label="Artistas favoritos (texto livre — mantido por compatibilidade)">
         <input className="input" value={form.artists} onChange={(e) => setForm({ ...form, artists: e.target.value })} />
       </Field>
       <Field label="Objetivo principal">

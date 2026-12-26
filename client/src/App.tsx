@@ -12,7 +12,11 @@ import { LearnPage } from './pages/Learn'
 import { ImprovisePage } from './pages/Improvise'
 import { ToolsPage } from './pages/Tools'
 import { SettingsPage } from './pages/Settings'
-import { ExplorePage } from './pages/Explore'
+import { ArtistPage } from './pages/Artist'
+import { WorkPage } from './pages/Work'
+import { RhythmsPage } from './pages/Rhythms'
+import { SearchPage } from './pages/Search'
+import { BrowsePage, CollectionsPage, CollectionPage, DiscoverPage } from './pages/Browse'
 
 export function App() {
   const { ready, needsSetup, user, offlineShell, retry } = useApp()
@@ -61,7 +65,16 @@ export function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<HomePage />} />
-        <Route path="/explore" element={<ExplorePage />} />
+        <Route path="/explore" element={<DiscoverPage />} />
+        <Route path="/search" element={<SearchPage />} />
+        <Route path="/artists/:slug" element={<ArtistPage />} />
+        <Route path="/works/:id" element={<WorkPage />} />
+        <Route path="/rhythms" element={<RhythmsPage />} />
+        <Route path="/riffs" element={<BrowsePage kind="riff" />} />
+        <Route path="/solos" element={<BrowsePage kind="solo" />} />
+        <Route path="/songs-catalog" element={<BrowsePage kind="song" />} />
+        <Route path="/collections" element={<CollectionsPage />} />
+        <Route path="/collections/:id" element={<CollectionPage />} />
         <Route path="/music" element={<MyMusicPage />} />
         <Route path="/songs/:id" element={<SongDetailPage />} />
         <Route path="/progress" element={<ProgressPage />} />

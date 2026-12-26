@@ -6,9 +6,18 @@ type NavEntry = { to: string; label: string; icon: IconName; end?: boolean }
 
 const PRIMARY: NavEntry[] = [
   { to: '/', label: 'Início', icon: 'home', end: true },
+  { to: '/search', label: 'Pesquisar', icon: 'search' },
   { to: '/explore', label: 'Explorar', icon: 'compass' },
   { to: '/music', label: 'A Minha Música', icon: 'library' },
   { to: '/progress', label: 'Progresso', icon: 'chart' },
+]
+
+const DISCOVER: NavEntry[] = [
+  { to: '/songs-catalog', label: 'Músicas completas', icon: 'music' },
+  { to: '/riffs', label: 'Riffs', icon: 'bolt' },
+  { to: '/solos', label: 'Solos', icon: 'sparkles' },
+  { to: '/rhythms', label: 'Ritmos', icon: 'wave' },
+  { to: '/collections', label: 'Coleções', icon: 'layers' },
 ]
 
 const PRACTICE: NavEntry[] = [
@@ -20,9 +29,9 @@ const PRACTICE: NavEntry[] = [
 
 const MOBILE: NavEntry[] = [
   { to: '/', label: 'Início', icon: 'home', end: true },
+  { to: '/search', label: 'Pesquisar', icon: 'search' },
   { to: '/music', label: 'Música', icon: 'library' },
   { to: '/chords', label: 'Acordes', icon: 'grid' },
-  { to: '/progress', label: 'Progresso', icon: 'chart' },
   { to: '/settings', label: 'Definições', icon: 'settings' },
 ]
 
@@ -55,6 +64,8 @@ export function Layout() {
 
         <nav className="nav">
           {PRIMARY.map(navItem)}
+          <div className="nav-group-label">Aprender</div>
+          {DISCOVER.map(navItem)}
           <div className="nav-group-label">Prática</div>
           {PRACTICE.map(navItem)}
           <div className="nav-group-label">Conta</div>

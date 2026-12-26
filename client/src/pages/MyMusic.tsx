@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useApi, useApp, errorMessage } from '../lib/store'
 import { del, patch, post, put } from '../lib/api'
 import { Card, Confirm, EmptyState, Field, Loading, Modal, InfoNote } from '../components/ui'
@@ -8,6 +8,7 @@ import {
   SongForm, emptySongForm, songToForm, formToPayload, readFormState, clearDraft,
   type SongFormValues,
 } from '../components/SongForm'
+import { WorkPicker } from '../components/CatalogPicker'
 import { SONG_STATUS_LABEL, initials, relativeTime, formatDuration } from '../lib/format'
 import type { Song, SongStatus } from '../lib/types'
 
@@ -30,11 +31,13 @@ const SORTS = [
 export function MyMusicPage() {
   const { toast, defaultInstrument } = useApp()
   const [params, setParams] = useSearchParams()
+  const navigate = useNavigate()
   const search = params.get('search') ?? ''
   const status = params.get('status')
   const favorite = params.get('favorite') === 'true'
   const sort = params.get('sort') ?? 'updated'
   const [createOpen, setCreateOpen] = useState(params.get('new') === '1')
+  const [createMode, setCreateMode] = useState<'catalog' | 'manual'>('catalog')
 
   const query = useMemo(() => {
     const qs = new URLSearchParams()
@@ -150,7 +153,7 @@ export function MyMusicPage() {
         </div>
         <div className="page-head-actions">
           <button className="btn primary" onClick={() => setCreateOpen(true)}>
-            <Icon name="plus" size={16} /> Nova música
+            <Icon name="plus" size={16} /> Adicionar música
           </button>
         </div>
       </div>
@@ -260,20 +263,40 @@ export function MyMusicPage() {
       <Modal
         open={createOpen}
         onClose={() => { setCreateOpen(false); updateParam('new', null) }}
-        title="Nova música"
+        title="Adicionar música"
         wide
         footer={(
           <>
-            <button className="btn" onClick={() => { setCreateOpen(false); updateParam('new', null) }} disabled={busy}>Cancelar</button>
-            <button className="btn primary" onClick={() => void create()} disabled={busy}>
-              {busy ? 'A guardar…' : 'Guardar na base de dados'}
-            </button>
+            <button className="btn" onClick={() => { setCreateOpen(false); updateParam('new', null) }} disabled={busy}>Fechar</button>
+            {createMode === 'manual' && (
+              <button className="btn primary" onClick={() => void create()} disabled={busy}>
+                {busy ? 'A guardar…' : 'Guardar na base de dados'}
+              </button>
+            )}
           </>
         )}
       >
-        <div ref={formRef}>
-          <SongForm initial={emptySongForm()} tuning={defaultInstrument?.tuning ?? null} draftKey="fretflow.songDraft" />
+        <div className="tabs-row">
+          <button className={`tab-chip ${createMode === 'catalog' ? 'active' : ''}`} onClick={() => setCreateMode('catalog')}>
+            Pesquisar no catálogo
+          </button>
+          <button className={`tab-chip ${createMode === 'manual' ? 'active' : ''}`} onClick={() => setCreateMode('manual')}>
+            Registo manual
+          </button>
         </div>
+        {createMode === 'catalog' ? (
+          <WorkPicker onAdded={(song) => {
+            const id = (song as { id?: string } | null)?.id
+            setCreateOpen(false)
+            updateParam('new', null)
+            if (id) void navigate(`/songs/${id}`)
+            else songs.reload()
+          }} />
+        ) : (
+          <div ref={formRef}>
+            <SongForm initial={emptySongForm()} tuning={defaultInstrument?.tuning ?? null} draftKey="fretflow.songDraft" />
+          </div>
+        )}
       </Modal>
 
       <Modal
