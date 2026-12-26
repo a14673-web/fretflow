@@ -204,11 +204,6 @@ export function SearchPage() {
                   Há mais do que uma correspondência provável (margem {catalog.margin}). Confirma o artista antes de praticar.
                 </p>
               )}
-              {catalog.versions ? (
-                <p className="tiny muted" style={{ margin: 0 }}>
-                  {catalog.versions} versão(ões) da mesma obra.
-                </p>
-              ) : null}
               <p className="tiny muted" style={{ margin: 0 }}>
                 Identificação por MusicBrainz (CC0). Só metadados: acordes e tablatura aparecem
                 quando existir fonte legítima para a obra.
