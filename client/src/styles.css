@@ -518,3 +518,41 @@ p { margin: 0 0 0.6rem; }
   .page-head h1 { font-size: 1.55rem; }
 }
 .rhythm-step.finger { color: var(--accent-2); font-weight: 600; }
+
+
+/* ------------------------------------------------------ análise de áudio */
+.chord-strip {
+  display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px;
+  scrollbar-width: thin;
+}
+.chord-chip {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  min-width: 56px; padding: 6px 8px; border-radius: 10px;
+  border: 1px solid var(--line-soft); background: var(--surface-2);
+  color: var(--text); cursor: pointer; transition: transform 0.12s, border-color 0.12s;
+}
+.chord-chip:hover { transform: translateY(-2px); border-color: var(--accent); }
+.chord-chip.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.chord-chip b { font-size: 0.95rem; }
+.chord-chip span { font-size: 0.68rem; color: var(--text-3); }
+
+.diagram-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px;
+}
+.diagram-cell {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 8px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line-soft);
+}
+.diagram-cell details summary { cursor: pointer; }
+
+.stroke {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 6px; font-size: 0.78rem; font-weight: 600;
+  border: 1px solid var(--line-soft);
+}
+.stroke.down { background: var(--accent); color: #101318; border-color: transparent; }
+.stroke.up { background: var(--surface-3); color: var(--text); }
+.stroke.rest { background: transparent; color: var(--text-3); border-style: dashed; }
+
+.tight-list { margin: 0; padding-left: 16px; }
+.tight-list li { margin: 2px 0; line-height: 1.35; }

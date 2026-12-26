@@ -45,18 +45,20 @@ export const CONTENT_PROVIDERS = [
   },
   {
     id: 'user-audio',
-    label: 'Análise de áudio do utilizador (no dispositivo)',
-    provides: ['bpm', 'key', 'chords', 'rhythm'],
-    available: false,
-    reason: 'Motor de análise de áudio ainda não implementado (Etapa 4).',
+    label: 'Análise do teu áudio (motor do FretFlow)',
+    provides: ['bpm', 'key', 'chords', 'rhythm', 'structure'],
+    available: true,
+    reason: null,
     license: 'Fornecido pelo utilizador',
+    action: '/analysis',
+    note: 'Estimativas a partir de um ficheiro de áudio que envies. Não substitui uma fonte verificada.',
   },
 ]
 
 const STEP = (name, status, detail = null) => ({ name, status, detail, at: new Date().toISOString() })
 
 /** O que já está guardado para uma gravação (e para a obra dela). */
-async function storedData(recording) {
+async function storedData(recording, userId) {
   const found = {}
   const evidence = {}
   if (recording?.first_release_year) { found.year = recording.first_release_year; evidence.year = 'musicbrainz' }
@@ -101,6 +103,46 @@ async function storedData(recording) {
       if (found.attribution === undefined && scores[0].attribution) found.attribution = scores[0].attribution
     }
     if (recording.cover_url) { found.cover = true; evidence.cover = 'coverartarchive' }
+  }
+  // uma análise de áudio já feita para esta gravação serve de evidência
+  if (recording?.mbid) {
+    const { rows: analyses } = await adminPool.query(
+      `SELECT j.id, j.finished_at, r.bpm, r.key_name, r.meter, r.chords, r.confidence
+         FROM analysis_jobs j JOIN analysis_results r ON r.job_id = j.id
+        WHERE j.user_id = $1 AND j.status = 'done' AND j.target_id = $2
+        ORDER BY j.finished_at DESC LIMIT 1`,
+      [userId, recording.mbid],
+    ).catch(() => ({ rows: [] }))
+    const analysis = analyses[0]
+    if (analysis) {
+      const chords = Array.isArray(analysis.chords) ? analysis.chords : []
+      found.audioAnalysis = {
+        id: analysis.id,
+        bpm: analysis.bpm != null ? Number(analysis.bpm) : null,
+        key: analysis.key_name,
+        meter: analysis.meter,
+        chordCount: chords.length,
+        confidence: analysis.confidence?.chords ?? null,
+        finishedAt: analysis.finished_at,
+      }
+      evidence.audioAnalysis = 'fretflow-audio'
+      // só se preenche acordes com estimativa quando não há nada verificado
+      if (found.chords === undefined && chords.length) {
+        found.chords = {
+          count: chords.length,
+          key: analysis.key_name,
+          bpm: analysis.bpm != null ? Number(analysis.bpm) : null,
+          meter: analysis.meter,
+          estimated: true,
+          confidence: analysis.confidence?.chords ?? null,
+        }
+        evidence.chords = 'fretflow-audio'
+        found.chordsEstimated = true
+        if (found.key === undefined && analysis.key_name) { found.key = analysis.key_name; evidence.key = 'fretflow-audio' }
+        if (found.bpm === undefined && analysis.bpm) { found.bpm = Number(analysis.bpm); evidence.bpm = 'fretflow-audio' }
+        if (found.meter === undefined && analysis.meter) { found.meter = analysis.meter }
+      }
+    }
   }
   return { found, evidence }
 }
@@ -172,7 +214,7 @@ export async function discoverRecording(userId, mbRecordingId, { force = false }
   }
 
   const { rows: freshRec } = await adminPool.query('SELECT * FROM music_recordings WHERE mbid = $1', [mbRecordingId])
-  const { found, evidence } = await storedData(freshRec[0] ?? recording)
+  const { found, evidence } = await storedData(freshRec[0] ?? recording, userId)
   steps.push(STEP('dados-guardados', Object.keys(found).length ? 'ok' : 'ausente',
     `${Object.keys(found).length} dados encontrados`))
 

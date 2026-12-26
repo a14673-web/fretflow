@@ -25,9 +25,11 @@ import catalogRoutes from './routes/catalog.js'
 import sourceRoutes from './routes/sources.js'
 import searchRoutes from './routes/search.js'
 import discoveryRoutes from './routes/discovery.js'
+import analysisRoutes from './routes/analysis.js'
 import feedRoutes from './routes/feed.js'
 import interestRoutes from './routes/interests.js'
 import { linkLegacyArtists } from './lib/artistLinks.js'
+import { recoverStale } from './services/audio/queue.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PORT = Number(process.env.PORT || 3000)
@@ -97,6 +99,7 @@ app.use('/api/catalog', catalogRoutes)
 app.use('/api/sources', sourceRoutes)
 app.use('/api/search', searchRoutes)
 app.use('/api/discovery', discoveryRoutes)
+app.use('/api/analysis', analysisRoutes)
 app.use('/api/feed', feedRoutes)
 app.use('/api/me', interestRoutes)
 
@@ -152,6 +155,12 @@ async function main() {
     if (linked) console.log(`[artistas] ${linked} artista(s) em texto livre ligados ao catálogo`)
   } catch (err) {
     console.error('[artistas] não foi possível ligar artistas existentes:', err.message)
+  }
+  try {
+    const stale = await recoverStale()
+    if (stale) console.log(`[análise] ${stale} tarefa(s) interrompida(s) por reinício marcadas como falhadas`)
+  } catch (err) {
+    console.error('[análise] não foi possível limpar tarefas pendentes:', err.message)
   }
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`▶ FretFlow disponível em http://0.0.0.0:${PORT}`)

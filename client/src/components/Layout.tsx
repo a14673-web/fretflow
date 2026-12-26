@@ -25,6 +25,7 @@ const PRACTICE: NavEntry[] = [
   { to: '/learn', label: 'Aprender', icon: 'book' },
   { to: '/improvise', label: 'Improvisar', icon: 'sparkles' },
   { to: '/tools', label: 'Ferramentas', icon: 'tools' },
+  { to: '/analysis', label: 'Analisar áudio', icon: 'wave' },
 ]
 
 const MOBILE: NavEntry[] = [
