@@ -204,6 +204,8 @@ automático não tem como provar certeza.
   confiança).
 - `tests/audio_api.test.mjs` — **44/44** (fila, worker, cache, cancelamento, revisão,
   posições, integração com a descoberta, limites) contra PostgreSQL real.
+- `tests/ui_analysis_test.py` — **16/16** no browser (Playwright): entrada no menu,
+  envio do ficheiro, acordes, diagramas, avisos de honestidade, sem erros de JS.
 - Suítes anteriores continuam verdes: 38/38, 26/26, 50/50, 43/43.
 
 Reproduzir:

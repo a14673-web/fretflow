@@ -90,6 +90,7 @@ Um segundo servidor aponta para uma fonte inexistente para provar os parciais.
 | `tests/run-music-engine-tests.sh` | 43/43 |
 | `tests/run-api-tests.sh` | 38/38 |
 | `tests/run-discovery-tests.sh` | 26/26 |
+| `tests/ui_analysis_test.py` (novo) | 16/16 |
 | `tests/ui_music_engine_test.py` (reescrito para a 2.0) | 26/26 |
 
 Destaques da suíte nova:
@@ -125,6 +126,7 @@ Execução: `bash tests/run-audio-tests.sh` (motor + API/fila contra PostgreSQL 
 | `tests/run-music-engine-tests.sh` | 43/43 |
 | `tests/run-api-tests.sh` | 38/38 |
 | `tests/run-discovery-tests.sh` | 26/26 |
+| `tests/ui_analysis_test.py` (novo) | 16/16 |
 
 Precisão com verdade conhecida (8 cenários sintéticos, detalhe em
 `docs/FASE-5-ANALISE-AUDIO.md`):
