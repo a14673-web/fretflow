@@ -588,7 +588,7 @@ export function AnalysisPage() {
         <CardTitle title="De onde pode vir o áudio" />
         <div className="stack" style={{ gap: 6 }}>
           <div className="row between">
-            <span style={{ fontSize: '0.9rem' }}>Ficheiro que tu envias</span>
+            <span style={{ fontSize: '0.9rem' }}>Ficheiro que tu envias (com direito de uso)</span>
             <span className="pill pill-lib">permitido</span>
           </div>
           <div className="row between">
@@ -597,7 +597,8 @@ export function AnalysisPage() {
           </div>
         </div>
         <p className="tiny muted" style={{ marginBottom: 0 }}>
-          Um leitor incorporado não dá autorização para extrair áudio. Se a música não estiver legalmente
+          Só se analisam ficheiros que tenhas o direito de usar (gravações tuas, licenciadas ou com
+          autorização de quem as fez). Um leitor incorporado não dá autorização para extrair áudio. Se a música não estiver legalmente
           acessível para processamento, a análise fica indisponível.{' '}
           <Link to="/search">Pesquisar fontes identificadas</Link>.
         </p>
