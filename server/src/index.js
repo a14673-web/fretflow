@@ -26,6 +26,7 @@ import sourceRoutes from './routes/sources.js'
 import searchRoutes from './routes/search.js'
 import discoveryRoutes from './routes/discovery.js'
 import analysisRoutes from './routes/analysis.js'
+import musicRoutes, { ensureLibrary } from './routes/music.js'
 import feedRoutes from './routes/feed.js'
 import interestRoutes from './routes/interests.js'
 import { linkLegacyArtists } from './lib/artistLinks.js'
@@ -100,6 +101,7 @@ app.use('/api/sources', sourceRoutes)
 app.use('/api/search', searchRoutes)
 app.use('/api/discovery', discoveryRoutes)
 app.use('/api/analysis', analysisRoutes)
+app.use('/api/music', musicRoutes)
 app.use('/api/feed', feedRoutes)
 app.use('/api/me', interestRoutes)
 
@@ -155,6 +157,14 @@ async function main() {
     if (linked) console.log(`[artistas] ${linked} artista(s) em texto livre ligados ao catálogo`)
   } catch (err) {
     console.error('[artistas] não foi possível ligar artistas existentes:', err.message)
+  }
+  try {
+    const library = await ensureLibrary()
+    console.log('[music]', library.skipped
+      ? `biblioteca de acordes já completa (${library.chords} acordes)`
+      : `biblioteca reconstruída: ${library.chords} acordes, ${library.valid_voicings} posições válidas`)
+  } catch (err) {
+    console.error('[music] falha ao preparar a biblioteca de acordes:', err.message)
   }
   try {
     const stale = await recoverStale()

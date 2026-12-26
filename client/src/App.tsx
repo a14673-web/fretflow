@@ -18,6 +18,9 @@ import { RhythmsPage } from './pages/Rhythms'
 import { SearchPage } from './pages/Search'
 import { RecordingPage } from './pages/Recording'
 import { AnalysisPage } from './pages/Analysis'
+import { LibraryPage } from './pages/Library'
+import { ProgressionsPage } from './pages/Progressions'
+import { TabsPage } from './pages/Tabs'
 import { BrowsePage, CollectionsPage, CollectionPage, DiscoverPage } from './pages/Browse'
 
 export function App() {
@@ -87,6 +90,9 @@ export function App() {
         <Route path="/improvise" element={<ImprovisePage />} />
         <Route path="/tools" element={<ToolsPage />} />
         <Route path="/analysis" element={<AnalysisPage />} />
+        <Route path="/library" element={<LibraryPage />} />
+        <Route path="/progressions" element={<ProgressionsPage />} />
+        <Route path="/tabs" element={<TabsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<HomePage />} />
       </Route>

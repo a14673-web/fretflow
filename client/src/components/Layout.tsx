@@ -26,13 +26,17 @@ const PRACTICE: NavEntry[] = [
   { to: '/improvise', label: 'Improvisar', icon: 'sparkles' },
   { to: '/tools', label: 'Ferramentas', icon: 'tools' },
   { to: '/analysis', label: 'Analisar áudio', icon: 'wave' },
+  { to: '/progressions', label: 'Progressões', icon: 'layers' },
+  { to: '/tabs', label: 'Tablaturas', icon: 'list' },
 ]
 
 const MOBILE: NavEntry[] = [
   { to: '/', label: 'Início', icon: 'home', end: true },
   { to: '/search', label: 'Pesquisar', icon: 'search' },
-  { to: '/music', label: 'Música', icon: 'library' },
-  { to: '/chords', label: 'Acordes', icon: 'grid' },
+  { to: '/library', label: 'Acordes', icon: 'grid' },
+  { to: '/progressions', label: 'Progressões', icon: 'layers' },
+  { to: '/tabs', label: 'Tablaturas', icon: 'list' },
+  { to: '/analysis', label: 'Analisar', icon: 'wave' },
   { to: '/settings', label: 'Definições', icon: 'settings' },
 ]
 

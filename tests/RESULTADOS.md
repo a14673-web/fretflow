@@ -164,3 +164,103 @@ Destaques da suíte nova:
 
 Limitações, justificação da escolha do motor (Essentia descartado) e o que não foi
 possível testar: `docs/FASE-5-ANALISE-AUDIO.md`.
+
+---
+
+# Fase 6 — motor de guitarra, acordes, progressões e tablaturas
+
+Execução de 2026-12-25 (Europe/Lisbon). Base de dados de teste criada e apagada pela
+suíte (`fretflow_music_test`, porta 3106); interface testada a 1400×1000 e 390×844.
+
+## 1. Motor (`tests/music_engine2.test.mjs`) — 37/37
+
+```
+✅ Lê todas as escritas de acorde testadas — todas
+✅ Distingue sétima maior de menor (CM7 ≠ Cm7)
+✅ Silêncio é reconhecido sem confundir com Dó maior
+✅ Devolve nomenclatura alternativa — CM7,CΔ7,Cma7
+✅ Motor gera posições para os 228 acordes — 684 posições · problemas: nenhum
+✅ Gera em afinações alternativas (Drop D) — 0,0,4,2,3,2 | 0,0,4,2,3,-1
+✅ Nenhuma posição usa cordas a mais nem dedos a mais
+✅ Validador rejeita nota fora do acorde — notas fora do acorde: F
+✅ Validador assinala inversões (baixo ≠ fundamental)
+✅ Todas as posições válidas da base de dados passam no validador — nenhum problema
+✅ Todos os acordes da biblioteca têm pelo menos uma posição tocável — 228/228
+✅ Posições que falharam a validação ficam marcadas, não apagadas em silêncio — 27 marcadas
+✅ Lê MusicXML com tablatura — 4 compassos, afinação E2 A2 D3 G3 B3 E4
+✅ Lê repetições do ficheiro — [{"fromBar":1,"toBar":4,"times":2}]
+✅ Lê .mxl (ZIP com MusicXML) — score.musicxml
+✅ Tablatura do ficheiro usa exatamente as cordas e trastes do ficheiro — 16 notas
+✅ Posições calculadas produzem a mesma altura das notas do ficheiro — 16 notas
+✅ Nota impossível na afinação é assinalada em vez de inventada
+✅ Técnicas do ficheiro são lidas (hammer-on)
+✅ Todas as notas do arranjo pertencem ao acorde da barra — 88 notas
+✅ Transposição preserva a qualidade e o baixo — Cm7/A#
+✅ Conjunto de notas transposto = conjunto original deslocado — 132 transposições
+✅ Acorde desconhecido devolve null em vez de inventar
+```
+
+## 2. API (`tests/music_api.test.mjs`) — 47/47
+
+```
+✅ Biblioteca de acordes exige sessão
+✅ Posições guardadas na base de dados — 684 posições válidas
+✅ Ritmos persistidos — 7 padrões
+✅ Todos os ritmos declaram a sua origem — 7/7
+✅ Importa fretflow-exercicio-tab.musicxml (201) — 4 compassos
+✅   tablatura classificada como source-tab
+✅ Importa fretflow-exercicio.musicxml (201) — 4 compassos
+✅   tablatura classificada como computed-positions
+✅   MusicXML servido para notação (OSMD)
+✅ Ficheiro que não é MusicXML é recusado (415)
+✅ Arranjo avisa que não é transcrição
+✅ Acorde inexistente no arranjo não inventa notas
+✅ Sem sessão não há acesso às partituras (401)
+✅ Definições de prática são guardadas e voltam a ser lidas
+✅ Ritmo inválido é recusado
+```
+
+## 3. Interface (`tests/ui_music_v2_test.py`) — 45/45
+
+```
+✅ Biblioteca com 228 acordes e diagramas
+✅ Filtro por qualidade (maj7 → 24) e pesquisa
+✅ Detalhe com construção, intervalos, «também escrito» e 3 posições
+✅ Diz que a posição não é a da gravação
+✅ Mudar de afinação recalcula as posições (Standard → Drop D)
+✅ Lista músicas como fonte de progressão
+✅ Mostra a progressão como linha de acordes — C G Am F
+✅ Identifica a origem dos acordes e avisa que os tempos foram atribuídos
+✅ Mostra o acorde atual e o seguinte
+✅ Transpor +1 atualiza a progressão — C# G# A#m F#
+✅ Avisa que a progressão foi transposta
+✅ Posição alternativa pode ser escolhida — 2 · Pestana na 3ª casa
+✅ Padrão de ritmo visual com passos e acentos — 4 passos · 4 acentos
+✅ Ritmo declarado como sugestão
+✅ Reprodução arranca/pára e a animação acompanha o metrónomo
+✅ Velocidade pode ser mudada
+✅ Tablatura desenhada a partir do MusicXML e identificada como vinda da fonte
+✅ Marca a repetição do ficheiro — repetição: 1–4 ×2
+✅ Ficheiro sem tablatura é marcado como posições calculadas
+✅ Partitura desenhada com OpenSheetMusicDisplay
+✅ Zoom da tablatura funciona
+✅ Arranjo a partir de acordes marcado como sugestão, com setas de batida
+✅ Sem erros de JavaScript nem de consola (computador)
+✅ Telemóvel: biblioteca cabe no ecrã — 228 acordes, excesso 0 px
+✅ Telemóvel: novos ecrãs na barra de navegação
+✅ Telemóvel: tablatura deslizável, sem erros de JavaScript
+```
+
+## 4. Registo do que falhou e foi corrigido nesta fase
+
+| Falha | Causa | Correção |
+| --- | --- | --- |
+| `C G Am F` aparecia `A` maior | sufixos comparados em lowercase | mapa sensível a maiúsculas; `lookupQuality` |
+| Cordas trocadas na tablatura | corda 1 = grave no parser | 1 = aguda, `total - index` |
+| `/scores/:id/xml` dava erro | query de permissão mal parametrizada | query corrigida, 200 confirmado |
+| Música criada pela API não aparecia em `/progressions` | `ctx.request` sem CSRF | login via `ctx.request` + `X-CSRF-Token` |
+| `.tab-scroll` ilegível (46 px por compasso) | largura de compasso fixa | 128 px por compasso, cordas com contraste |
+| Ecrãs novos inalcançáveis no telemóvel | barra inferior com 5 entradas | 7 entradas com deslize horizontal |
+
+Limitações (sem extração de áudio de plataformas, PDF/imagem não lidos, posições
+calculadas ≠ digitação original, ritmos como sugestão): `docs/FASE-6-GUITARRA.md`.

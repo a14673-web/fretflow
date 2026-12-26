@@ -122,10 +122,16 @@ p { margin: 0 0 0.6rem; }
   border-top: 1px solid var(--line);
   padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
 }
-.mobile-nav-inner { display: flex; justify-content: space-around; }
+.mobile-nav-inner {
+  display: flex; justify-content: space-between; gap: 2px;
+  /* com 7 entradas no telemóvel a barra tem de poder deslizar */
+  overflow-x: auto; scrollbar-width: none;
+}
+.mobile-nav-inner::-webkit-scrollbar { display: none; }
 .mobile-nav-item {
-  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
-  padding: 7px 2px; color: var(--text-3); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.01em;
+  flex: 0 0 auto; min-width: 52px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 7px 4px; color: var(--text-3); font-size: 0.64rem; font-weight: 600; letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 .mobile-nav-item.active { color: var(--accent); }
 .mobile-nav-item svg { width: 21px; height: 21px; }
@@ -556,3 +562,92 @@ p { margin: 0 0 0.6rem; }
 
 .tight-list { margin: 0; padding-left: 16px; }
 .tight-list li { margin: 2px 0; line-height: 1.35; }
+
+/* ------------------------------------------- biblioteca de acordes (fase 6) */
+.library-layout {
+  display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; align-items: start;
+}
+@media (max-width: 980px) { .library-layout { grid-template-columns: 1fr; } }
+
+.chord-library-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px;
+  max-height: 62vh; overflow-y: auto; padding-right: 4px;
+}
+.chord-card {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 4px 8px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--line-soft); background: var(--surface-2); color: var(--text);
+  transition: border-color 0.12s, transform 0.12s;
+}
+.chord-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.chord-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.chord-card strong { font-size: 0.9rem; }
+.chord-card .tiny { text-align: center; line-height: 1.2; }
+
+/* ------------------------------------------------------- progressões (fase 6) */
+.progression-strip {
+  display: flex; gap: 8px; overflow-x: auto; padding: 6px 2px 10px; scrollbar-width: thin;
+}
+.progression-chip {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  min-width: 74px; padding: 8px 10px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--line-soft); background: var(--surface-2); color: var(--text);
+}
+.progression-chip b { font-size: 1.05rem; }
+.progression-chip.active { border-color: var(--accent); background: var(--accent-soft, rgba(255,170,60,0.16)); }
+.progression-chip.rest { opacity: 0.55; border-style: dashed; }
+
+/* --------------------------------------------------------- ritmo (fase 6) */
+.rhythm-strip { display: flex; flex-direction: column; gap: 4px; }
+.rhythm-beats { display: flex; gap: 6px; }
+.rhythm-beat {
+  min-width: 26px; text-align: center; font-size: 0.72rem; color: var(--text-3);
+  border-bottom: 1px solid var(--line-soft);
+}
+.rhythm-beat.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
+.rhythm-steps { display: flex; gap: 4px; }
+.rhythm-step {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 8px; border: 1px solid var(--line-soft); background: var(--surface-2);
+  color: var(--text-2); cursor: pointer; transition: transform 0.08s, background 0.08s;
+}
+.rhythm-step.on-beat { border-color: var(--text-3); }
+.rhythm-step.down { color: var(--text); }
+.rhythm-step.up { background: var(--surface-3); }
+.rhythm-step.rest { color: var(--text-3); border-style: dashed; }
+.rhythm-step.accent { box-shadow: 0 0 0 1px var(--accent) inset; }
+.rhythm-step.active { transform: translateY(-3px) scale(1.06); background: var(--accent); color: #101318; }
+.rhythm-arrow { font-size: 1.05em; line-height: 1; }
+.rhythm-accent { position: absolute; top: -6px; right: 2px; font-size: 0.7rem; color: var(--accent); }
+.rhythm-legend { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* ---------------------------------------------------- tablatura (fase 6) */
+.tabs-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 980px) { .tabs-layout { grid-template-columns: 1fr; } }
+
+.tab-view { display: flex; flex-direction: column; gap: 6px; }
+.tab-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.tab-scroll {
+  overflow-x: auto; overflow-y: hidden; padding: 8px 4px 12px;
+  border: 1px solid var(--line-soft); border-radius: 10px; background: var(--surface-2);
+  scrollbar-width: thin;
+}
+.tab-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.score-view { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.score-host {
+  background: #fff; border-radius: 10px; padding: 8px; overflow-x: auto;
+  min-height: 120px; color: #111;
+}
+.score-host svg { max-width: none; }
+
+.inline-error {
+  border: 1px solid rgba(229,100,90,0.4); background: rgba(229,100,90,0.08);
+  color: #f0a29b; border-radius: 8px; padding: 8px 10px; font-size: 0.82rem;
+}
+
+@media (max-width: 640px) {
+  .chord-library-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); max-height: none; }
+  .progression-chip { min-width: 64px; padding: 6px 8px; }
+  .rhythm-steps { gap: 3px; }
+}
