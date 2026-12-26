@@ -122,6 +122,24 @@ separado, restrito ao código de autenticação.
 
 ---
 
+## 3.1 v2 — descoberta musical (catálogo, recomendações, artistas)
+
+Ver `v2-DESCOBERTA.md` para o detalhe e para as limitações. Resumo técnico:
+
+- `server/src/content/artists.mjs` — catálogo curado (artistas, obras, relações de semelhança,
+  riffs famosos só com metadados, exercícios originais com tablatura, ritmos, coleções).
+- `server/src/lib/difficulty.js` — dificuldade automática determinística com fatores, confiança e
+  regra explícita de "por determinar" quando faltam dados.
+- `server/src/routes/discover.js` — artistas, obras, coleções, ritmos, pesquisa global, catálogo.
+- `server/src/routes/feed.js` — linhas do ecrã inicial, pontuadas por afinidade real.
+- `server/src/routes/interests.js` — artistas seguidos (catálogo/manual), notas, sinais de interesse.
+- `server/src/lib/artistLinks.js` — liga automaticamente artistas em texto livre ao catálogo.
+- Migração `002_discovery.sql` — `artist_links`, `interest_events`, `content_notes` e colunas novas em
+  `songs` (`catalog_song_id`, `content_kind`, `rhythm_pattern`, `difficulty_auto`, flags de verificação).
+- Cliente — `components/discovery.tsx` (capas geradas localmente, cartões, setas de ritmo),
+  `pages/Artist.tsx`, `pages/Work.tsx`, `pages/Rhythms.tsx`, `pages/Search.tsx`, `pages/Browse.tsx`,
+  `components/CatalogPicker.tsx` (pesquisa → seleção), `components/ChordChip.tsx` (diagrama em linha).
+
 ## 4. Funcionalidades por fase
 
 ### Fase 1 (completa e testada)
