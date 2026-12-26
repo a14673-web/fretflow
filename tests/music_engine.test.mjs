@@ -80,8 +80,11 @@ log('/api/sources avisa das fontes não comerciais',
 await fetch(`${FAKE}/__reset`)
 
 const search = await call(`/catalog/search?q=wish%20you%20were%20here&artist=pink%20floyd`)
-log('Pesquisa devolve candidatos do catálogo',
-  search.status === 200 && search.json?.candidates?.length === 3, `${search.json?.candidates?.length} candidatos`)
+log('Pesquisa devolve candidatos agrupados por obra/artista',
+  search.status === 200 && search.json?.candidates?.length === 2, `${search.json?.candidates?.length} grupos`)
+log('Versões da mesma obra ficam num só resultado',
+  search.json?.candidates?.[0]?.versionCount === 2,
+  `${search.json?.candidates?.[0]?.versionCount} versões em «${search.json?.candidates?.[0]?.title}»`)
 
 const best = search.json?.best
 log('Melhor resultado identificado com margem',

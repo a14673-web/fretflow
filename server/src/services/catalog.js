@@ -380,12 +380,21 @@ export async function identify({ q, artistHint = '', limit = 8, followedArtists 
     // Sem obra resolvida, o título manda: "X" e "X (live)" são a mesma obra.
     return similarity(a.title, b.title) >= 0.6
   }
-  const versions = best ? scored.filter((c) => sameAs(c, best)).length : 0
+  // Agrupar as versões da mesma obra/artista: o utilizador não precisa de ver
+  // seis linhas "Smells Like Teen Spirit · Nirvana"; precisa de uma e do número de versões.
+  const groups = []
+  for (const c of scored) {
+    const group = groups.find((g) => sameAs(g[0], c))
+    if (group) group.push(c)
+    else groups.push([c])
+  }
+  const collapsed = groups.map((g) => ({ ...g[0], versionCount: g.length }))
+  const versions = best ? (groups.find((g) => sameAs(g[0], best))?.length ?? 1) : 0
   const rival = best ? scored.find((c) => !sameAs(c, best)) ?? null : null
   const margin = best ? Number((best.match.total - (rival?.match.total ?? 0)).toFixed(4)) : 0
   // Se o melhor candidato é de um artista que o utilizador segue e o rival não,
   // a escolha é suficientemente clara para não pedir confirmação.
   const decisive = Boolean(best?.match?.known) && !rival?.match?.known
   const ambiguous = Boolean(best && rival) && margin < 0.15 && !decisive
-  return { candidates: scored, best, ambiguous, margin, versions, cached }
+  return { candidates: collapsed, best: collapsed[0] ?? null, ambiguous, margin, versions, cached }
 }

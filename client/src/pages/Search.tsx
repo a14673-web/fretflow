@@ -17,6 +17,7 @@ type Candidate = {
   artist: string | null
   year: number | null
   durationMs: number | null
+  versionCount?: number
   match?: { total: number; titleScore: number; artistScore: number }
 }
 
@@ -184,6 +185,7 @@ export function SearchPage() {
                           {c.artist ?? 'artista desconhecido'}
                           {c.year ? ` · ${c.year}` : ''}
                           {c.durationMs ? ` · ${Math.round(c.durationMs / 1000 / 60)} min` : ''}
+                          {(c.versionCount ?? 1) > 1 ? ` · ${c.versionCount} versões` : ''}
                         </div>
                       </div>
                     </div>
