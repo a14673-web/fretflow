@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1460 1010" width="1460" height="1010" font-family="ui-sans-serif,system-ui,sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b98a8"/></marker></defs>
+<rect width="1460" height="1010" fill="#0b0f14"/>
+<text x="40" y="34" fill="#e6edf3" font-size="19" font-weight="700">FretFlow 2.0 — motor musical automático (proposta)</text>
+<text x="40" y="53" fill="#8b98a8" font-size="11.5">10 serviços independentes · análise no cliente para caber no plano gratuito · todo o conteúdo marcado por origem e confiança</text>
+<rect x="40" y="80" width="1380" height="150" rx="12" fill="none" stroke="#3fb950" stroke-width="1" stroke-dasharray="3 5" opacity="0.55"/>
+<text x="54" y="72" fill="#3fb950" font-size="11" letter-spacing="1.5" font-weight="700" font-family="ui-sans-serif,system-ui,sans-serif">1 · NAVEGADOR (React 18 + Vite)</text>
+<rect x="56" y="100" width="250" height="110" rx="8" fill="#121821" stroke="#3fb950" stroke-width="1.4"/>
+<text x="68" y="121" fill="#3fb950" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">Pesquisar qualquer música</text>
+<text x="68" y="139" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">Introduz título ou artista</text>
+<text x="68" y="154" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">MusicBrainz → identificação</text>
+<text x="68" y="169" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">escolhe versão/gravação</text>
+<text x="68" y="184" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">(nunca texto livre sem ID)</text>
+<rect x="320" y="100" width="250" height="110" rx="8" fill="#121821" stroke="#3fb950" stroke-width="1.4"/>
+<text x="332" y="121" fill="#3fb950" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">Página da obra</text>
+<text x="332" y="139" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">acordes + diagramas</text>
+<text x="332" y="154" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">tom, capotraste, BPM</text>
+<text x="332" y="169" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">tablatura/partitura (OSMD)</text>
+<text x="332" y="184" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">origem e confiança visíveis</text>
+<rect x="584" y="100" width="250" height="110" rx="8" fill="#121821" stroke="#3fb950" stroke-width="1.4"/>
+<text x="596" y="121" fill="#3fb950" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">Praticar</text>
+<text x="596" y="139" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">playback sintetizado</text>
+<text x="596" y="154" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">velocidade 50–120%</text>
+<text x="596" y="169" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">loop A–B por secção</text>
+<text x="596" y="184" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">metrónomo + ritmos ↓ ↑ X</text>
+<rect x="848" y="100" width="290" height="110" rx="8" fill="#121821" stroke="#d29922" stroke-width="1.4"/>
+<text x="860" y="121" fill="#d29922" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">Worker de análise de áudio (WASM)</text>
+<text x="860" y="139" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">só ficheiros que o utilizador tem</text>
+<text x="860" y="154" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">Basic Pitch 230 KB (Apache-2.0)</text>
+<text x="860" y="169" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">+ chroma própria p/ acordes</text>
+<text x="860" y="184" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">nunca sai do dispositivo</text>
+<rect x="1152" y="100" width="252" height="110" rx="8" fill="#121821" stroke="#bc8cff" stroke-width="1.4"/>
+<text x="1164" y="121" fill="#bc8cff" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">Leitor YouTube (opcional)</text>
+<text x="1164" y="139" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">embed visível, sem extração</text>
+<text x="1164" y="154" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">sem play em 2.º plano</text>
+<text x="1164" y="169" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">sincronização manual (offset)</text>
+<text x="1164" y="184" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">desativável</text>
+<rect x="40" y="255" width="1380" height="120" rx="12" fill="none" stroke="#58a6ff" stroke-width="1" stroke-dasharray="3 5" opacity="0.55"/>
+<text x="54" y="247" fill="#58a6ff" font-size="11" letter-spacing="1.5" font-weight="700" font-family="ui-sans-serif,system-ui,sans-serif">2 · API FretFlow (Express 5 · sessão única · CSRF)</text>
+<rect x="56" y="275" width="212" height="86" rx="8" fill="#121821" stroke="#58a6ff" stroke-width="1.4"/>
+<text x="68" y="296" fill="#58a6ff" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">/api/discover</text>
+<text x="68" y="314" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">artistas, obras,</text>
+<text x="68" y="329" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">pesquisa global</text>
+<rect x="284" y="275" width="212" height="86" rx="8" fill="#121821" stroke="#58a6ff" stroke-width="1.4"/>
+<text x="296" y="296" fill="#58a6ff" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">/api/feed</text>
+<text x="296" y="314" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">recomendações</text>
+<text x="296" y="329" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">com razão</text>
+<rect x="512" y="275" width="212" height="86" rx="8" fill="#121821" stroke="#58a6ff" stroke-width="1.4"/>
+<text x="524" y="296" fill="#58a6ff" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">/api/me</text>
+<text x="524" y="314" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">artistas, notas,</text>
+<text x="524" y="329" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">sinais</text>
+<rect x="740" y="275" width="212" height="86" rx="8" fill="#121821" stroke="#58a6ff" stroke-width="1.4"/>
+<text x="752" y="296" fill="#58a6ff" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">/api/songs</text>
+<text x="752" y="314" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">biblioteca pessoal</text>
+<text x="752" y="329" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">intacta</text>
+<rect x="968" y="275" width="212" height="86" rx="8" fill="#121821" stroke="#58a6ff" stroke-width="1.4"/>
+<text x="980" y="296" fill="#58a6ff" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">/api/analysis (novo)</text>
+<text x="980" y="314" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">estado, resultados,</text>
+<text x="980" y="329" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">correção manual</text>
+<rect x="1196" y="275" width="212" height="86" rx="8" fill="#121821" stroke="#58a6ff" stroke-width="1.4"/>
+<text x="1208" y="296" fill="#58a6ff" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">/api/sources (novo)</text>
+<text x="1208" y="314" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">licenças, quota,</text>
+<text x="1208" y="329" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">cache</text>
+<rect x="40" y="400" width="1380" height="270" rx="12" fill="none" stroke="#3fb950" stroke-width="1" stroke-dasharray="3 5" opacity="0.55"/>
+<text x="54" y="392" fill="#3fb950" font-size="11" letter-spacing="1.5" font-weight="700" font-family="ui-sans-serif,system-ui,sans-serif">3 · SERVIÇOS  (server/src/services/* — um ficheiro, uma responsabilidade)</text>
+<rect x="56" y="428" width="258" height="100" rx="8" fill="#121821" stroke="#39c5cf" stroke-width="1.4"/>
+<text x="68" y="449" fill="#39c5cf" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">1. Music Catalog Service</text>
+<text x="68" y="467" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">entidades persistentes</text>
+<text x="68" y="482" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">MBID, ISRC, slugs</text>
+<rect x="327" y="428" width="258" height="100" rx="8" fill="#121821" stroke="#39c5cf" stroke-width="1.4"/>
+<text x="339" y="449" fill="#39c5cf" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">2. Music Identification Service</text>
+<text x="339" y="467" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">query → obra/gravação</text>
+<text x="339" y="482" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">com pontuação e margem</text>
+<rect x="598" y="428" width="258" height="100" rx="8" fill="#121821" stroke="#58a6ff" stroke-width="1.4"/>
+<text x="610" y="449" fill="#58a6ff" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">3. Music Data Discovery Service</text>
+<text x="610" y="467" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">orquestra fontes por obra</text>
+<text x="610" y="482" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">decide o que falta</text>
+<rect x="869" y="428" width="258" height="100" rx="8" fill="#121821" stroke="#d29922" stroke-width="1.4"/>
+<text x="881" y="449" fill="#d29922" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">4. Audio Analysis Service</text>
+<text x="881" y="467" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">BPM, tom, secções</text>
+<text x="881" y="482" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">(cliente ou servidor)</text>
+<rect x="1140" y="428" width="258" height="100" rx="8" fill="#121821" stroke="#d29922" stroke-width="1.4"/>
+<text x="1152" y="449" fill="#d29922" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">5. Chord Recognition Service</text>
+<text x="1152" y="467" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">acordes por compasso</text>
+<text x="1152" y="482" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">+ confiança por segmento</text>
+<rect x="56" y="546" width="258" height="100" rx="8" fill="#121821" stroke="#d29922" stroke-width="1.4"/>
+<text x="68" y="567" fill="#d29922" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">6. Rhythm Analysis Service</text>
+<text x="68" y="585" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">compasso, onsets,</text>
+<text x="68" y="600" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">padrão de batida</text>
+<rect x="327" y="546" width="258" height="100" rx="8" fill="#121821" stroke="#3fb950" stroke-width="1.4"/>
+<text x="339" y="567" fill="#3fb950" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">7. Guitar Arrangement Service</text>
+<text x="339" y="585" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">acordes → formas no braço</text>
+<text x="339" y="600" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">capotraste, simplificação</text>
+<rect x="598" y="546" width="258" height="100" rx="8" fill="#121821" stroke="#3fb950" stroke-width="1.4"/>
+<text x="610" y="567" fill="#3fb950" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">8. Tablature & Score Service</text>
+<text x="610" y="585" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">MusicXML → OSMD / ASCII</text>
+<text x="610" y="600" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">só fontes legítimas</text>
+<rect x="869" y="546" width="258" height="100" rx="8" fill="#121821" stroke="#3fb950" stroke-width="1.4"/>
+<text x="881" y="567" fill="#3fb950" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">9. Practice & Playback Service</text>
+<text x="881" y="585" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">tempo, loop, transporte</text>
+<text x="881" y="600" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">estado de sessão</text>
+<rect x="1140" y="546" width="258" height="100" rx="8" fill="#121821" stroke="#3fb950" stroke-width="1.4"/>
+<text x="1152" y="567" fill="#3fb950" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">10. Recommendation Service</text>
+<text x="1152" y="585" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">usa análise + gosto</text>
+<text x="1152" y="600" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">explica cada sugestão</text>
+<line x1="730" y1="255" x2="700" y2="400" stroke="#58a6ff" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="40" y="705" width="1380" height="140" rx="12" fill="none" stroke="#d29922" stroke-width="1" stroke-dasharray="3 5" opacity="0.55"/>
+<text x="54" y="697" fill="#d29922" font-size="11" letter-spacing="1.5" font-weight="700" font-family="ui-sans-serif,system-ui,sans-serif">4 · FONTES EXTERNAS (todas com API real ou ficheiro licenciado)</text>
+<rect x="56" y="725" width="212" height="106" rx="8" fill="#121821" stroke="#3fb950" stroke-width="1.4"/>
+<text x="68" y="746" fill="#3fb950" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">MusicBrainz</text>
+<text x="68" y="764" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">sem chave · 1 pedido/s/IP</text>
+<text x="68" y="779" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">User-Agent obrigatório</text>
+<text x="68" y="794" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">MBID + relações</text>
+<rect x="284" y="725" width="212" height="106" rx="8" fill="#121821" stroke="#3fb950" stroke-width="1.4"/>
+<text x="296" y="746" fill="#3fb950" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">AcoustID + Chromaprint</text>
+<text x="296" y="764" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">identifica áudio do utilizador</text>
+<text x="296" y="779" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">3 pedidos/s · não comercial</text>
+<rect x="512" y="725" width="212" height="106" rx="8" fill="#121821" stroke="#d29922" stroke-width="1.4"/>
+<text x="524" y="746" fill="#d29922" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">Spotify Web API (opcional)</text>
+<text x="524" y="764" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">só metadados/pesquisa</text>
+<text x="524" y="779" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">Personal tier: Premium + 5</text>
+<text x="524" y="794" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">sem audio-features</text>
+<rect x="740" y="725" width="212" height="106" rx="8" fill="#121821" stroke="#d29922" stroke-width="1.4"/>
+<text x="752" y="746" fill="#d29922" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">Chordonomicon (dump local)</text>
+<text x="752" y="764" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">680k progressões + estrutura</text>
+<text x="752" y="779" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">CC BY-NC 4.0 · atribuição</text>
+<text x="752" y="794" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">sem letras nem tablatura</text>
+<rect x="968" y="725" width="212" height="106" rx="8" fill="#121821" stroke="#3fb950" stroke-width="1.4"/>
+<text x="980" y="746" fill="#3fb950" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">OpenScore Lieder / Mutopia</text>
+<text x="980" y="764" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">MusicXML CC0 / PD / CC-BY</text>
+<text x="980" y="779" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">clássico e guitarra clássica</text>
+<rect x="1196" y="725" width="212" height="106" rx="8" fill="#121821" stroke="#f85149" stroke-width="1.4"/>
+<text x="1208" y="746" fill="#f85149" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">YouTube IFrame (opcional)</text>
+<text x="1208" y="764" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">só reprodução incorporada</text>
+<text x="1208" y="779" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">proibido extrair áudio</text>
+<rect x="40" y="875" width="1380" height="110" rx="12" fill="none" stroke="#bc8cff" stroke-width="1" stroke-dasharray="3 5" opacity="0.55"/>
+<text x="54" y="867" fill="#bc8cff" font-size="11" letter-spacing="1.5" font-weight="700" font-family="ui-sans-serif,system-ui,sans-serif">5 · PostgreSQL (Neon — o mesmo de sempre; migrações aditivas)</text>
+<rect x="56" y="895" width="258" height="80" rx="8" fill="#121821" stroke="#bc8cff" stroke-width="1.4"/>
+<text x="68" y="916" fill="#bc8cff" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">catálogo espelhado</text>
+<text x="68" y="934" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">music_artists, music_works</text>
+<text x="68" y="949" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">music_recordings, external_ids</text>
+<rect x="328" y="895" width="258" height="80" rx="8" fill="#121821" stroke="#bc8cff" stroke-width="1.4"/>
+<text x="340" y="916" fill="#bc8cff" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">dados musicais</text>
+<text x="340" y="934" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">work_chords, work_sections</text>
+<text x="340" y="949" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">sources, licenças</text>
+<rect x="600" y="895" width="258" height="80" rx="8" fill="#121821" stroke="#bc8cff" stroke-width="1.4"/>
+<text x="612" y="916" fill="#bc8cff" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">análise</text>
+<text x="612" y="934" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">analysis_jobs, analysis_results</text>
+<text x="612" y="949" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">confidence, method</text>
+<rect x="872" y="895" width="258" height="80" rx="8" fill="#121821" stroke="#bc8cff" stroke-width="1.4"/>
+<text x="884" y="916" fill="#bc8cff" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">prática</text>
+<text x="884" y="934" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">user_audio_assets</text>
+<text x="884" y="949" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">playback_state</text>
+<rect x="1144" y="895" width="258" height="80" rx="8" fill="#121821" stroke="#bc8cff" stroke-width="1.4"/>
+<text x="1156" y="916" fill="#bc8cff" font-size="13" font-weight="600" font-family="ui-sans-serif,system-ui,sans-serif">utilizador (intacto)</text>
+<text x="1156" y="934" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">songs, notes, artist_links</text>
+<text x="1156" y="949" fill="#8b98a8" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif">practice_sessions</text>
+<line x1="1230" y1="670" x2="1230" y2="875" stroke="#bc8cff" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="56" y="668" fill="#8b98a8" font-size="10.5">escrita na BD apenas depois de validar licença · cache persistente por fonte · token bucket de 1 pedido/s por fonte</text>
+<line x1="700" y1="670" x2="700" y2="705" stroke="#d29922" stroke-width="1.6" marker-end="url(#ah)"/>
+</svg>
