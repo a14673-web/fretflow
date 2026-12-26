@@ -1,0 +1,8 @@
+id,user_id,event_type,entity_type,entity_id,label,payload,created_at
+6,13754510-92a6-4235-95c2-e82c8b86b645,account.created,,,Conta criada,{},2026-12-26 11:02:49.435761+00
+7,13754510-92a6-4235-95c2-e82c8b86b645,profile.updated,,,Perfil actualizado,"{""level"": ""elementary""}",2026-12-26 11:22:00.234109+00
+8,13754510-92a6-4235-95c2-e82c8b86b645,artist.follow,,,Segue AC/DC,"{""slug"": ""acdc""}",2026-12-26 13:02:45.595328+00
+9,13754510-92a6-4235-95c2-e82c8b86b645,settings.updated,,,Definições actualizadas,{},2026-12-26 13:03:13.699287+00
+10,13754510-92a6-4235-95c2-e82c8b86b645,settings.updated,,,Definições actualizadas,{},2026-12-26 13:03:17.798922+00
+11,13754510-92a6-4235-95c2-e82c8b86b645,settings.updated,,,Definições actualizadas,{},2026-12-26 13:03:20.296712+00
+12,13754510-92a6-4235-95c2-e82c8b86b645,settings.updated,,,Definições actualizadas,{},2026-12-26 13:03:26.379402+00

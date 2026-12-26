@@ -140,6 +140,22 @@ Ver `v2-DESCOBERTA.md` para o detalhe e para as limitações. Resumo técnico:
   `pages/Artist.tsx`, `pages/Work.tsx`, `pages/Rhythms.tsx`, `pages/Search.tsx`, `pages/Browse.tsx`,
   `components/CatalogPicker.tsx` (pesquisa → seleção), `components/ChordChip.tsx` (diagrama em linha).
 
+## 3.2 Motor musical — identificação automática (Etapas 0 e 1)
+
+Ver `docs/ETAPA-1-IDENTIFICACAO.md`. Resumo:
+
+- Migrações aditivas `003_music_engine.sql` (fontes, catálogo espelhado, acordes, análise, prática)
+  e `004_recording_year.sql`.
+- `server/src/lib/rateLimit.js` — fila única por fonte com intervalo mínimo, cooldown e estatísticas.
+- `server/src/services/musicbrainz.js` — cliente com User-Agent identificativo, timeouts e
+  tratamento de 503/429.
+- `server/src/services/catalog.js` — upserts por MBID, cache de pesquisas em PostgreSQL,
+  identificação pontuada (título, artista, artista seguido, popularidade) e resolução da obra
+  a pedido.
+- Rotas: `GET /api/catalog/{search,recordings,works,entries/:id,recordings/:mbid/work,status}`
+  e `GET /api/sources`.
+- Interface: bloco «Catálogo musical» na pesquisa, com atribuição e botão Adicionar.
+
 ## 4. Funcionalidades por fase
 
 ### Fase 1 (completa e testada)

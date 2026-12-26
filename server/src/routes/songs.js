@@ -48,7 +48,19 @@ function songPayload(b) {
     catalogArtistSlug: str(b.catalogArtistSlug, 'Artista do catálogo', { max: 120 }),
     contentKind: enumValue(b.contentKind, ['song', 'riff', 'solo'], 'Tipo de conteúdo', 'song'),
     rhythmPattern: str(b.rhythmPattern, 'Padrão rítmico', { max: 80 }),
+    musicWorkId: b.musicWorkId ? uuid(b.musicWorkId, 'Obra identificada') : null,
+    musicWorkMbid: str(b.musicWorkMbid, 'MBID da obra', { max: 64 }),
   }
+}
+
+/** Resolve a obra do catálogo externo (id local ou MBID) e devolve o id local. */
+async function resolveWorkId(client, p) {
+  if (!p.musicWorkId && !p.musicWorkMbid) return null
+  const { rows } = p.musicWorkId
+    ? await client.query('SELECT id FROM music_works WHERE id = $1', [p.musicWorkId])
+    : await client.query('SELECT id FROM music_works WHERE mbid = $1', [p.musicWorkMbid])
+  if (!rows.length) throw bad('Obra identificada não existe no catálogo local.', 422)
+  return rows[0].id
 }
 
 /** Preenche o corpo do pedido com metadados do catálogo ANTES da validação. */
@@ -182,7 +194,14 @@ router.post('/', wrap(async (req, res) => {
         p.techniques, p.notes, p.source_url, p.catalogSongId ?? null, p.catalogArtistSlug ?? null,
         p.contentKind ?? 'song', p.rhythmPattern ?? null],
     )
-    const song = r.rows[0]
+    let song = r.rows[0]
+    const workId = await resolveWorkId(client, p)
+    if (workId) {
+      const upd = await client.query(
+        'UPDATE songs SET music_work_id = $3 WHERE id = $1 AND user_id = $2 RETURNING *',
+        [song.id, req.userId, workId])
+      song = upd.rows[0]
+    }
     await client.query(
       `INSERT INTO song_status_history (user_id, song_id, from_status, to_status, note)
        VALUES ($1,$2,NULL,$3,'Música adicionada à biblioteca')`, [req.userId, song.id, song.status])
@@ -219,6 +238,18 @@ router.put('/:id', wrap(async (req, res) => {
         pc.difficulty, pc.difficulty_source, pc.status, p.is_favorite, pc.chords, pc.progression, pc.rhythm,
         pc.techniques, pc.notes, pc.source_url],
     )
+    const workId = await resolveWorkId(client, p)
+    if (workId) {
+      const upd = await client.query(
+        'UPDATE songs SET music_work_id = $3 WHERE id = $1 AND user_id = $2 RETURNING *',
+        [id, req.userId, workId])
+      if (prev.status !== p.status) {
+        await client.query(
+          `INSERT INTO song_status_history (user_id, song_id, from_status, to_status, note)
+           VALUES ($1,$2,$3,$4,'Estado alterado ao editar')`, [req.userId, id, prev.status, p.status])
+      }
+      return upd.rows
+    }
     if (prev.status !== p.status) {
       await client.query(
         `INSERT INTO song_status_history (user_id, song_id, from_status, to_status, note)
