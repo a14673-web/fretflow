@@ -1,5 +1,8 @@
 # Acesso público ao FretFlow
 
+> **Publicado em definitivo:** https://fretflow-uzih.onrender.com (Render + Neon).
+> Ver `deploy/PUBLICADO.md`. O endereço abaixo é apenas o túnel temporário do sandbox.
+
 ## Endereço ativo agora
 
 **https://thanksgiving-conferences-advertiser-calculations.trycloudflare.com**
