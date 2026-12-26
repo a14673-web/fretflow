@@ -58,7 +58,11 @@ Render e não foi escrita em nenhum ficheiro do projeto nem no GitHub.
   ligares a tua conta GitHub ao Render. Não há segredos no código (palavras-passe e `DATABASE_URL` não
   estão lá). Se quiseres torná-lo privado: liga o GitHub ao Render (Dashboard → Account Settings →
   GitHub) e depois muda a visibilidade do repositório; o serviço continua a construir.
-- **Atualizar a aplicação**: envia alterações para o GitHub (branch `main`) → o Render reconstrói
-  automaticamente. As migrações correm no arranque e não apagam dados.
+- **Atualizar a aplicação**: envia as alterações para o GitHub (branch `main`) e depois pede um deploy:
+  painel do Render → serviço `fretflow` → **Manual Deploy → Deploy latest commit**. Verificado: um
+  deploy manual levou ~50 s (build → update → live) sem perder dados. O envio automático para o
+  GitHub **não** dispara deploy, porque o serviço usa um repositório público (sem ligação de conta
+  GitHub ao Render); se ligares a tua conta GitHub em Dashboard → Account Settings → GitHub, passa a
+  ser automático.
 - **Endereço temporário anterior** (`*.trycloudflare.com`) ainda está a correr, mas aponta para a cópia
   do sandbox, não para a production. Usa o endereço do Render a partir de agora.
