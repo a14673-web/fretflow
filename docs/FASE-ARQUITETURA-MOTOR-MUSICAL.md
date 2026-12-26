@@ -410,16 +410,24 @@ Se algum dia isto for requisito, os caminhos reais são: **licenciar** (edição
 
 ---
 
-## 10. Decisões que preciso de ti antes de programar
+## 10. Decisões tomadas (25/12/2026)
 
-1. **Chordonomicon (CC BY-NC 4.0)**: aceitas uma fonte **não comercial** com atribuição visível? É o que traz acordes automáticos para centenas de milhares de músicas. Se disseres não, a Etapa 2 desaparece e fica só identificação + áudio do utilizador.
-2. **Licença AGPL do Essentia**: preferes evitá-la (Basic Pitch Apache-2.0 + chroma nossa, mais código para mim, sem obrigações) ou aceitá-la por obter melhor detecção de tonalidade/BPM?
-3. **Spotify**: queres a integração opcional (exige a **tua** conta Premium e um Client ID, máx. 5 utilizadores) ou seguimos só com MusicBrainz e não mexemos em credenciais?
-4. **YouTube embed**: incluir como "ouvir a gravação" (player visível, sem análise) ou manter o FretFlow 100 % sem terceiros no browser?
+| Decisão | Resposta | Consequência no plano |
+| --- | --- | --- |
+| Chordonomicon (CC BY-NC 4.0) | **Sim, com atribuição visível** | **Etapa 2 activa.** Acordes + estrutura automáticos quando há correspondência. Obrigações: atribuição em cada bloco de dados, `sources.commercial_ok = false`, dataset fora do repositório (carregado pelo operador), e nenhuma monetização enquanto esta fonte estiver em uso |
+| Motor de análise | **Basic Pitch + chroma nossa agora; Essentia avaliado depois** | Etapa 4 começa com Apache-2.0 apenas (sem AGPL no projeto). Se a tonalidade ficar fraca, comparamos com Essentia.js numa experiência isolada e só então decidimos — sem reescrever a arquitetura, porque o serviço expõe `analyse(pcm)` com `method` e `engine_version` |
+| Spotify Web API | **Não** | Zero credenciais novas, zero dependência de Premium, Etapa 6 sem adaptador Spotify. Identidade e ISRC vêm do MusicBrainz |
+| YouTube embed | **Deixar para o fim** | Etapa 5 fica só com transporte/loop/velocidade. O CSP não é tocado por causa de terceiros nesta fase — só `worker-src`/`wasm-unsafe-eval` para a análise |
 
-Com estas quatro respostas, a Etapa 0 e 1 podem começar imediatamente, sem tocar em nada do que já está a funcionar.
+**Consequência para o CSP, que era o risco nº 1:** nesta fase não entra `frame-src` nenhum. Só é preciso `worker-src 'self' blob:` e `script-src 'self' 'wasm-unsafe-eval'` na Etapa 4. O embed do YouTube, se um dia entrar, será a última alteração de CSP e terá de ser testado isoladamente.
 
----
+### O que fica pronto a executar, por ordem
+
+1. **Etapa 0** — `003_music_engine.sql` + tabela `sources` + `GET /api/sources` (½ dia, reversível).
+2. **Etapa 1** — catálogo e identificação com MusicBrainz: token bucket, cache persistente, `GET /api/catalog/search` (2–3 dias).
+3. **Etapa 2** — descoberta com Chordonomicon: `work_chords` com origem/licença/confiança e atribuição na UI (2–3 dias).
+
+Com estas três etapas, "pesquisar qualquer música" deixa de ser o catálogo curado de 37 artistas e passa a ser o mundo real — sem tocar em nada do que já funciona.
 
 ### Fontes verificadas (25/12/2026)
 
