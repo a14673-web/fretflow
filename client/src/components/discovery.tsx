@@ -170,7 +170,7 @@ export function AddToLibrary({
 }
 
 /* ───────────────────────────────────────────────────── setas de ritmo ── */
-const SYMBOL: Record<string, string> = { down: '↓', up: '↑', mute: 'X' }
+const SYMBOL: Record<string, string> = { down: '↓', up: '↑', mute: 'X', p: 'p', i: 'i', m: 'm', a: 'a' }
 
 export function RhythmStrip({
   pattern, accents, active = -1, large = false,
@@ -186,12 +186,12 @@ export function RhythmStrip({
             key={i}
             className={[
               'rhythm-step',
-              dir === 'up' ? 'up' : dir === 'mute' ? 'mute' : 'down',
+              dir === 'up' ? 'up' : dir === 'mute' ? 'mute' : dir === 'down' ? 'down' : 'finger',
               accent ? 'accent' : '',
               active === i ? 'active' : '',
             ].join(' ')}
             style={{ minWidth: large ? `${Math.max(22, len * 42)}px` : `${Math.max(16, len * 26)}px` }}
-            title={`${dir === 'down' ? 'Descer' : dir === 'up' ? 'Subir' : 'Abafado'} · ${len} tempo(s)`}
+            title={`${{ down: 'Descer', up: 'Subir', mute: 'Abafado', p: 'Polegar (baixo)', i: 'Indicador', m: 'Médio', a: 'Anelar' }[dir] ?? dir} · ${len} tempo(s)`}
           >
             {SYMBOL[dir] ?? '↓'}
           </span>

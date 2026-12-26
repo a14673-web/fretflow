@@ -517,3 +517,4 @@ p { margin: 0 0 0.6rem; }
   .media-row { grid-auto-columns: minmax(136px, 136px); }
   .page-head h1 { font-size: 1.55rem; }
 }
+.rhythm-step.finger { color: var(--accent-2); font-weight: 600; }

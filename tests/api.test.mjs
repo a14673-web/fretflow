@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process'
 
 const BASE = process.env.FF_BASE || 'http://127.0.0.1:3000'
-const ADMIN_DSN = 'postgresql://fretflow:fretflow_local@127.0.0.1:5433/fretflow'
+const ADMIN_DSN = process.env.FF_ADMIN_DSN || 'postgresql://fretflow:fretflow_local@127.0.0.1:5433/fretflow'
 const results = []
 let cookie = ''
 let csrf = ''
@@ -39,7 +39,7 @@ const password = 'FretFlow2026teste'
 async function main() {
   // 0. estado inicial
   let r = await call('/health', { withCookies: false })
-  log('API responde /api/health com base de dados real', r.status === 200 && r.json?.database === 'fretflow', `${r.json?.version}`)
+  log('API responde /api/health com base de dados real', r.status === 200 && Boolean(r.json?.database) && String(r.json?.version ?? '').startsWith('PostgreSQL'), `${r.json?.version}`)
 
   const status0 = await call('/auth/status', { withCookies: false })
   log('Estado público não expõe dados pessoais', status0.status === 200 && !('songs' in (status0.json ?? {})))
