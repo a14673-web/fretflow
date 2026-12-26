@@ -1,0 +1,14 @@
+{
+  "name": "fretflow",
+  "private": true,
+  "version": "1.0.0",
+  "description": "FretFlow — plataforma pessoal de aprendizagem de guitarra (React + Express + PostgreSQL)",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "build": "npm --prefix client run build",
+    "start": "node server/src/index.js",
+    "dev": "npm --prefix client run build && node server/src/index.js",
+    "test": "node tests/api.test.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

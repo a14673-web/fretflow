@@ -1,0 +1,21 @@
+{
+  "name": "fretflow-server",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "embedded-postgres": "^19.0.0-beta.20",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  },
+  "type": "module"
+}

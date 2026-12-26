@@ -1,0 +1,20 @@
+# Blueprint do Render para o FretFlow.
+# A base de dados PostgreSQL é externa (Neon) — ver deploy/DEPLOY.md.
+services:
+  - type: web
+    name: fretflow
+    runtime: docker
+    plan: starter          # 'free' funciona para experimentar, mas hiberna por inatividade
+    region: frankfurt      # escolhe a região mais próxima de ti (e a mesma da Neon)
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false        # colar a connection string da Neon no painel do Render
+      - key: FF_PG_SSL
+        value: "true"
+      - key: FF_PG_VERIFY
+        value: "false"     # Neon usa certificados válidos; põe 'true' para os exigir
