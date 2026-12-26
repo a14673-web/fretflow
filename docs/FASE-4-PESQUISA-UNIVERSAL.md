@@ -113,7 +113,23 @@ país, pesquisa vazia, MBID inválido, fonte em baixo.
 
 ---
 
-## 6. Como repetir
+## 6. Observação em produção (2026-12-26 16:08 UTC)
+
+- Deploy do commit `9754f56` → **live**; bundle servido `assets/index-0a4MuFeI.js`.
+- `/api/health` ok (PostgreSQL 18.7, 1 utilizador, 0 músicas na biblioteca).
+- Base de dados de produção: migração `005_universal_catalog.sql` aplicada, 8
+  fontes, tabelas `music_albums` e `discovery_runs` criadas, RLS **forçada** em
+  `discovery_runs`. Cópia de segurança prévia em `backups/data-20261226-1606/`.
+- `/api/search` e `/api/discovery/recordings/:mbid` respondem `401` sem sessão —
+  as rotas estão montadas e protegidas.
+- **Não foi possível confirmar resultados reais da MusicBrainz a partir deste
+  ambiente**: tanto em produção como localmente a partir daqui, a MusicBrainz
+  devolve `503` (limite por IP). A app respondeu como devia — `200`,
+  `partial: true`, aviso «A MusicBrainz está a limitar pedidos» e zero resultados
+  inventados. A confirmação com dados reais exige abrir a pesquisa em produção
+  com a sessão do proprietário.
+
+## 7. Como repetir
 
 ```bash
 bash tests/run-universal-tests.sh        # pesquisa universal + descoberta (fonte falsa)
