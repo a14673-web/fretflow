@@ -1,0 +1,2 @@
+id,user_id,name,kind,string_count,tuning,fret_count,is_default,notes,created_at,updated_at
+49afef2f-2f5e-4e2b-9f52-401364109e15,13754510-92a6-4235-95c2-e82c8b86b645,Guitarra acústica,acoustic,6,"{E2,A2,D3,G3,B3,E4}",12,t,,2026-12-26 11:02:49.225204+00,2026-12-26 11:02:49.225204+00

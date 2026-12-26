@@ -75,3 +75,38 @@ móvel /tools     nav inferior visível: True
 Erros de runtime: 0
 Erros de consola: 0
 ```
+
+---
+
+# Fase 4 (2.0) — pesquisa universal e descoberta
+
+Execução de 2026-12-26 (Europe/Lisbon), servidor + PostgreSQL reais e uma
+MusicBrainz falsa (`tests/fake-musicbrainz.mjs`) para ser determinístico.
+Um segundo servidor aponta para uma fonte inexistente para provar os parciais.
+
+| Suíte | Resultado |
+| --- | --- |
+| `tests/run-universal-tests.sh` (nova) | 50/50 |
+| `tests/run-music-engine-tests.sh` | 43/43 |
+| `tests/run-api-tests.sh` | 38/38 |
+| `tests/run-discovery-tests.sh` | 26/26 |
+| `tests/ui_music_engine_test.py` (reescrito para a 2.0) | 26/26 |
+
+Destaques da suíte nova:
+
+```
+✅ Remasterização NÃO cria variante — original/remaster
+✅ Artistas diferentes nunca partilham chave
+✅ Versão ao vivo nunca partilha chave com o original
+✅ Remasterização não duplica o original
+✅ Homónimo de outro artista não é fundido
+✅ Base de dados não tem duplicados por chave — 0 duplicados
+✅ Segunda pesquisa usa cache do servidor — 35 ms vs 106 ms
+✅ Ficha lista as outras versões do álbum
+✅ Repetir sem force não vai outra vez às fontes
+✅ A ligação à gravação identificada fica guardada
+✅ Resultados parciais são marcados
+✅ Não inventa resultados quando a fonte falha — 0 gravações
+```
+
+Detalhe completo e limitações: `docs/FASE-4-PESQUISA-UNIVERSAL.md`.

@@ -10,6 +10,7 @@
 
 import { adminPool } from '../db.js'
 import { mbRequest, SourceBusyError } from './musicbrainz.js'
+import { classifyVariant, dedupeKey } from './dedupe.js'
 
 const SEARCH_TTL_DAYS = 30
 
@@ -41,7 +42,7 @@ export function normalizeText(value) {
 
 // ---------------------------------------------------------------- persistência
 
-async function upsertArtist(artist) {
+export async function upsertArtist(artist) {
   if (!artist?.id || !artist?.name) return null
   const { rows } = await adminPool.query(
     `INSERT INTO music_artists (mbid, name, sort_name, country, disambiguation, type)
@@ -60,7 +61,7 @@ async function upsertArtist(artist) {
   return rows[0]
 }
 
-async function upsertWork(work, artistId, firstReleaseYear) {
+export async function upsertWork(work, artistId, firstReleaseYear) {
   if (!work?.id || !work?.title) return null
   const { rows } = await adminPool.query(
     `INSERT INTO music_works (mbid, title, artist_id, first_release_year)
@@ -76,27 +77,54 @@ async function upsertWork(work, artistId, firstReleaseYear) {
   return rows[0]
 }
 
-async function upsertRecording(rec, workId) {
+export async function upsertRecording(rec, workId, extra = {}) {
   if (!rec?.id || !rec?.title) return null
   const released = parseMbDate(rec['first-release-date'])
+  const variant = extra.variant ?? classifyVariant(rec.title).variant
+  const key = extra.dedupeKey ?? dedupeKey({
+    title: rec.title,
+    artist: extra.artist ?? '',
+    variant,
+    durationMs: rec.length ?? null,
+  })
+  try {
   const { rows } = await adminPool.query(
-    `INSERT INTO music_recordings (mbid, work_id, title, duration_ms, isrcs, first_release_date, first_release_year)
-     VALUES ($1, $2, $3, $4, $5, $6, $7)
+    `INSERT INTO music_recordings (mbid, work_id, title, duration_ms, isrcs, first_release_date,
+        first_release_year, album_id, cover_url, variant, variant_source, dedupe_key, disambiguation, artist_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
      ON CONFLICT (mbid) DO UPDATE SET
        title = EXCLUDED.title,
        duration_ms = COALESCE(EXCLUDED.duration_ms, music_recordings.duration_ms),
        isrcs = CASE WHEN cardinality(EXCLUDED.isrcs) > 0 THEN EXCLUDED.isrcs ELSE music_recordings.isrcs END,
        first_release_date = COALESCE(EXCLUDED.first_release_date, music_recordings.first_release_date),
        first_release_year = COALESCE(EXCLUDED.first_release_year, music_recordings.first_release_year),
+       album_id = COALESCE(EXCLUDED.album_id, music_recordings.album_id),
+       artist_id = COALESCE(EXCLUDED.artist_id, music_recordings.artist_id),
+       cover_url = COALESCE(EXCLUDED.cover_url, music_recordings.cover_url),
+       dedupe_key = COALESCE(EXCLUDED.dedupe_key, music_recordings.dedupe_key),
        work_id = COALESCE(EXCLUDED.work_id, music_recordings.work_id),
        fetched_at = now()
      RETURNING id, mbid, title`,
-    [rec.id, workId, rec.title, rec.length ?? null, rec.isrcs ?? [], released.date, released.year],
+    [rec.id, workId, rec.title, rec.length ?? null, rec.isrcs ?? [], released.date, released.year,
+     extra.albumId ?? null, extra.coverUrl ?? null, variant, 'title+source', key,
+     rec.disambiguation ?? null, extra.artistId ?? null],
   )
   return rows[0]
+  } catch (err) {
+    // Já existe uma gravação com a mesma chave (outra edição do mesmo tema):
+    // não se duplica — guarda-se o novo MBID como alias da que já existe.
+    if (err?.code === '23505') {
+      const existing = await adminPool.query('SELECT id, mbid, title FROM music_recordings WHERE dedupe_key = $1', [key])
+      if (existing.rows.length) {
+        await linkExternalId('recording', existing.rows[0].id, 'musicbrainz', rec.id)
+        return existing.rows[0]
+      }
+    }
+    throw err
+  }
 }
 
-async function linkExternalId(entityType, entityId, source, externalId) {
+export async function linkExternalId(entityType, entityId, source, externalId) {
   if (!entityId || !externalId) return
   await adminPool.query(
     `INSERT INTO external_ids (entity_type, entity_id, source, external_id)
@@ -105,9 +133,34 @@ async function linkExternalId(entityType, entityId, source, externalId) {
   )
 }
 
+export async function upsertAlbum(album, artistId) {
+  if (!album?.id || !album?.title) return null
+  const { rows } = await adminPool.query(
+    `INSERT INTO music_albums (mbid, title, artist_id, year, primary_type, secondary_types, cover_url)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
+     ON CONFLICT (mbid) DO UPDATE SET
+       title = EXCLUDED.title,
+       artist_id = COALESCE(EXCLUDED.artist_id, music_albums.artist_id),
+       year = COALESCE(EXCLUDED.year, music_albums.year),
+       primary_type = COALESCE(EXCLUDED.primary_type, music_albums.primary_type),
+       cover_url = COALESCE(EXCLUDED.cover_url, music_albums.cover_url),
+       fetched_at = now()
+     RETURNING *`,
+    [album.id, album.title, artistId ?? null, parseMbDate(album['first-release-date']).year,
+     album['primary-type'] ?? null, album['secondary-types'] ?? [], album.coverUrl ?? null],
+  )
+  return rows[0]
+}
+
+/** Endereço da capa no Cover Art Archive (a imagem não é copiada para o servidor). */
+export function coverArtUrl(releaseGroupMbid, size = 250) {
+  if (!releaseGroupMbid) return null
+  return `https://coverartarchive.org/release-group/${releaseGroupMbid}/front-${size}`
+}
+
 // ---------------------------------------------------------------- cache de pesquisas
 
-async function readCache(kind, queryKey) {
+export async function readCache(kind, queryKey) {
   const { rows } = await adminPool.query(
     `SELECT payload FROM source_search_cache
       WHERE source = 'musicbrainz' AND kind = $1 AND query_key = $2 AND expires_at > now()`,
@@ -122,7 +175,7 @@ async function readCache(kind, queryKey) {
   return rows[0].payload
 }
 
-async function writeCache(kind, queryKey, payload) {
+export async function writeCache(kind, queryKey, payload) {
   await adminPool.query(
     `INSERT INTO source_search_cache (source, kind, query_key, payload, expires_at)
      VALUES ('musicbrainz', $1, $2, $3::jsonb, now() + ($4 || ' days')::interval)
@@ -142,10 +195,16 @@ export function yearFromReleases(rec) {
   return years.length ? Math.min(...years) : null
 }
 
-function mapRecording(rec) {
+function mapRecording(rec, variantInfo = null) {
   const credit = (rec['artist-credit'] ?? []).find((c) => c && typeof c === 'object' && c.artist)
   const workRel = (rec.relations ?? []).find((rel) => rel?.work)
-  return {
+  const releaseGroup = (rec.releases ?? []).map((r) => r?.['release-group']).find((rg) => rg?.id) ?? null
+  const firstRelease = (rec.releases ?? []).find((r) => r?.title) ?? null
+  const variant = variantInfo ?? classifyVariant(rec.title, {
+    disambiguation: rec.disambiguation ?? '',
+    secondaryTypes: releaseGroup?.['secondary-types'] ?? [],
+  })
+  const base = {
     kind: 'recording',
     mbRecordingId: rec.id,
     mbWorkId: workRel?.work?.id ?? null,
@@ -158,9 +217,17 @@ function mapRecording(rec) {
     durationMs: rec.length ?? null,
     isrcs: rec.isrcs ?? [],
     releaseCount: Array.isArray(rec.releases) ? rec.releases.length : 0,
+    album: firstRelease?.title ?? null,
+    mbAlbumId: releaseGroup?.id ?? null,
+    coverUrl: coverArtUrl(releaseGroup?.id ?? null),
+    variant: variant.variant,
+    variantNote: variant.remaster ? 'remaster' : null,
+    disambiguation: rec.disambiguation ?? null,
+    provider: 'musicbrainz',
     score: Number(rec.score ?? 0),
     source: 'musicbrainz',
   }
+  return { ...base, dedupeKey: dedupeKey({ title: base.title, artist: base.artist, variant: base.variant, durationMs: base.durationMs }) }
 }
 
 function mapWork(work) {

@@ -159,8 +159,13 @@ function ProfileTab() {
       <Field label="Géneros favoritos" hint="Separa por vírgulas.">
         <input className="input" value={form.genres} onChange={(e) => setForm({ ...form, genres: e.target.value })} />
       </Field>
-      <Field label="Artistas favoritos (texto livre — mantido por compatibilidade)">
-        <input className="input" value={form.artists} onChange={(e) => setForm({ ...form, artists: e.target.value })} />
+      <Field label="Artistas favoritos" hint="Escolhidos a partir de resultados, no cartão «Artistas que segues».">
+        <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+          {(profile?.favorite_artists ?? []).length === 0
+            ? <span className="tiny muted">Nenhum artista escolhido.</span>
+            : (profile?.favorite_artists ?? []).map((a) => <span key={a} className="pill">{a}</span>)}
+          <Link className="btn tiny" to="/search">Escolher artistas</Link>
+        </div>
       </Field>
       <Field label="Objetivo principal">
         <input className="input" value={form.goal} onChange={(e) => setForm({ ...form, goal: e.target.value })} />

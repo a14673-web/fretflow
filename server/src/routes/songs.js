@@ -50,6 +50,7 @@ function songPayload(b) {
     rhythmPattern: str(b.rhythmPattern, 'Padrão rítmico', { max: 80 }),
     musicWorkId: b.musicWorkId ? uuid(b.musicWorkId, 'Obra identificada') : null,
     musicWorkMbid: str(b.musicWorkMbid, 'MBID da obra', { max: 64 }),
+    musicRecordingMbid: str(b.musicRecordingMbid, 'MBID da gravação', { max: 64 }),
   }
 }
 
@@ -161,6 +162,19 @@ router.get('/meta', wrap(async (req, res) => {
   res.json({ byStatus, total: Object.values(byStatus).reduce((a, b) => a + b, 0), artists: artists.rows, genres: genres.rows, topChords: chords.rows })
 }))
 
+// Que gravações identificadas já estão na biblioteca? Permite à pesquisa
+// mostrar «na biblioteca» antes de o utilizador clicar em adicionar.
+router.get('/library-index', wrap(async (req, res) => {
+  const mbids = String(req.query.mbids ?? '')
+    .split(',').map((m) => m.trim()).filter(Boolean).slice(0, 100)
+  if (!mbids.length) return res.json({ mbids: [] })
+  const { rows } = await q(req.userId,
+    `SELECT DISTINCT music_recording_mbid FROM songs
+      WHERE user_id = $1 AND music_recording_mbid = ANY($2::text[])`,
+    [req.userId, mbids])
+  res.json({ mbids: rows.map((r) => r.music_recording_mbid) })
+}))
+
 router.get('/:id', wrap(async (req, res) => {
   const id = uuid(req.params.id)
   const song = await q(req.userId, 'SELECT * FROM songs WHERE id = $1 AND user_id = $2', [id, req.userId])
@@ -196,10 +210,12 @@ router.post('/', wrap(async (req, res) => {
     )
     let song = r.rows[0]
     const workId = await resolveWorkId(client, p)
-    if (workId) {
+    if (workId || p.musicRecordingMbid) {
       const upd = await client.query(
-        'UPDATE songs SET music_work_id = $3 WHERE id = $1 AND user_id = $2 RETURNING *',
-        [song.id, req.userId, workId])
+        `UPDATE songs SET music_work_id = COALESCE($3, music_work_id),
+           music_recording_mbid = COALESCE($4, music_recording_mbid)
+         WHERE id = $1 AND user_id = $2 RETURNING *`,
+        [song.id, req.userId, workId, p.musicRecordingMbid ?? null])
       song = upd.rows[0]
     }
     await client.query(
@@ -239,23 +255,21 @@ router.put('/:id', wrap(async (req, res) => {
         pc.techniques, pc.notes, pc.source_url],
     )
     const workId = await resolveWorkId(client, p)
-    if (workId) {
+    let out = r.rows
+    if (workId || p.musicRecordingMbid) {
       const upd = await client.query(
-        'UPDATE songs SET music_work_id = $3 WHERE id = $1 AND user_id = $2 RETURNING *',
-        [id, req.userId, workId])
-      if (prev.status !== p.status) {
-        await client.query(
-          `INSERT INTO song_status_history (user_id, song_id, from_status, to_status, note)
-           VALUES ($1,$2,$3,$4,'Estado alterado ao editar')`, [req.userId, id, prev.status, p.status])
-      }
-      return upd.rows
+        `UPDATE songs SET music_work_id = COALESCE($3, music_work_id),
+           music_recording_mbid = COALESCE($4, music_recording_mbid)
+         WHERE id = $1 AND user_id = $2 RETURNING *`,
+        [id, req.userId, workId, p.musicRecordingMbid ?? null])
+      out = upd.rows
     }
     if (prev.status !== p.status) {
       await client.query(
         `INSERT INTO song_status_history (user_id, song_id, from_status, to_status, note)
          VALUES ($1,$2,$3,$4,'Estado alterado ao editar')`, [req.userId, id, prev.status, p.status])
     }
-    return r.rows
+    return out
   })
   await logEvent(req.userId, 'song.updated', { entityType: 'song', entityId: id, label: `Editaste «${rows[0].title}»` })
   res.json({ song: rows[0] })

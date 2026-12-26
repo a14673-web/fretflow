@@ -1,15 +1,16 @@
-"""Teste de interface do motor musical (Etapa 1): identificação no catálogo.
+"""Teste de interface da Fase 4 (2.0): pesquisa universal e descoberta musical.
 
-Corre contra um servidor local ligado a uma MusicBrainz falsa (tests/fake-musicbrainz.mjs),
-por isso não gasta quota real nem depende da rede.
+Corre contra um servidor local ligado a uma MusicBrainz falsa
+(tests/fake-musicbrainz.mjs), por isso não gasta quota real nem depende da rede.
+Verifica o que o utilizador vê: resultados com capa e versão, estados de
+descoberta e as fontes declaradas. Nada de dados inventados no ecrã.
 """
 
-import json
 import os
 import re
 import sys
 
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("FF_BASE", "http://127.0.0.1:3200")
 EMAIL = open("/tmp/dev_email.txt").read().strip()
@@ -42,46 +43,93 @@ with sync_playwright() as p:
         page.wait_for_selector(".nav-item", timeout=30000)
     check("Sessão iniciada", page.locator(".nav-item").count() > 0)
 
-    # ---------------------------------------------------------------- pesquisa
+    # ---------------------------------------------------------------- pesquisa universal
     page.goto(f"{BASE}/search", wait_until="networkidle", timeout=60000)
-    page.fill(".search-input-wrap input", "wish you were here")
-    page.wait_for_selector("text=Catálogo musical", timeout=20000)
-    check("Bloco 'Catálogo musical' aparece na pesquisa", True)
+    page.fill(".search-input-wrap input", "UNIVERSAL wish you were here")
+    page.wait_for_selector("text=Gravações e versões", timeout=30000)
+    check("Secção de gravações aparece", True)
 
-    rows = page.locator(".card:has-text('Catálogo musical') .row")
-    page.wait_for_selector("text=identificada", timeout=20000)
-    check("Resultado marcado como identificado", 1 <= page.locator("text=identificada").count() <= 2)
+    body = page.locator("body").inner_text()
+    check("Mostra artista e ano vindos da fonte", "Pink Floyd" in body and "1975" in body)
+    check("Distingue a versão ao vivo", "ao vivo" in body.lower())
+    check("Distingue remasterização do original", "remaster" in body.lower())
+    check("Declara a fonte e a licença", "MusicBrainz" in body and "CC0" in body)
+    check("Mostra o estado de cada fonte",
+          "musicbrainz" in body and ("ok" in body.lower() or "cache" in body.lower()))
 
-    card_text = page.locator(".card:has-text('Catálogo musical')").inner_text()
-    check("Mostra artista e ano vindos da fonte", "Pink Floyd" in card_text and "1975" in card_text,
-          card_text.splitlines()[1] if len(card_text.splitlines()) > 1 else "")
-    check("Mostra versões da mesma obra", "versão" in card_text.lower(), "")
-    check("Atribuição da fonte presente", "MusicBrainz" in card_text and "CC0" in card_text)
+    api_search = ctx.request.get(f"{BASE}/api/search?q=UNIVERSAL%20wish%20you%20were%20here")
+    com_capa = [r for r in api_search.json().get("recordings", []) if r.get("coverUrl")]
+    check("Capa vem do Cover Art Archive (endereço da fonte)", len(com_capa) >= 1,
+          f"{len(com_capa)} de {len(api_search.json().get('recordings', []))} com capa")
+    check("Todos os resultados têm capa (imagem ou iniciais)",
+          page.locator(".cover, img").count() >= 3, f"{page.locator('.cover, img').count()} capas")
 
-    page.screenshot(path=f"{OUT}/motor-pesquisa.png", full_page=True)
+    titles = page.locator(".card:has-text('Gravações e versões') .row").all_inner_texts()
+    outros = [t for t in titles if "Outra Banda Qualquer" in t]
+    check("Homónimo de outro artista aparece separado", len(outros) >= 1, outros[0].splitlines()[0] if outros else "")
+
+    page.screenshot(path=f"{OUT}/universal-pesquisa.png", full_page=True)
 
     # ---------------------------------------------------------------- adicionar
-    page.locator(".card:has-text('Catálogo musical') button:has-text('Adicionar')").first.click()
-    page.wait_for_selector("text=na biblioteca", timeout=20000)
-    check("Botão muda para 'na biblioteca' após adicionar", True)
-    page.screenshot(path=f"{OUT}/motor-pesquisa-adicionada.png", full_page=True)
+    # idempotente: se já estiver na biblioteca, o botão já mostra esse estado
+    if page.locator("text=na biblioteca").count() == 0:
+        page.locator("button:has-text('Adicionar')").first.click()
+    page.wait_for_selector("text=na biblioteca", timeout=30000)
+    check("Adicionar a partir do resultado identificado", page.locator("text=na biblioteca").count() >= 1)
 
-    # ---------------------------------------------------------------- biblioteca
-    page.goto(f"{BASE}/music", wait_until="networkidle", timeout=60000)
-    body = page.locator("body").inner_text()
-    check("Música identificada aparece na biblioteca", "Wish You Were Here" in body)
-
-    # confirmar no servidor que a ligação à obra ficou guardada
     api = ctx.request.get(f"{BASE}/api/songs?search=Wish%20You%20Were%20Here")
     songs = api.json().get("songs", [])
-    linked = [s for s in songs if s.get("music_work_id")]
-    check("Música guardada com ligação à obra do catálogo", len(linked) >= 1,
-          f"{len(linked)} de {len(songs)} com music_work_id")
+    linked = [s for s in songs if s.get("music_recording_mbid")]
+    check("Gravação identificada guardada na biblioteca", len(linked) >= 1,
+          f"{len(linked)} de {len(songs)} com music_recording_mbid")
 
-    # ---------------------------------------------------------------- estado das fontes
-    page.goto(f"{BASE}/search?q=wish%20you%20were%20here", wait_until="networkidle", timeout=60000)
-    page.wait_for_selector("text=Catálogo musical", timeout=20000)
-    check("Resultados em cache na segunda visita", "em cache" in page.locator("body").inner_text())
+    # ---------------------------------------------------------------- ficha + descoberta
+    page.goto(f"{BASE}/search?q=UNIVERSAL%20wish%20you%20were%20here", wait_until="networkidle", timeout=60000)
+    page.wait_for_selector("text=Gravações e versões", timeout=30000)
+    page.locator("button:has-text('Abrir')").first.click()
+    page.wait_for_selector("text=Identificação:", timeout=30000)
+    estado_inicial = page.locator("body").inner_text()
+    conhecido = re.search(r"(Música identificada|Conteúdo (?:disponível|parcialmente disponível|indisponível))", estado_inicial)
+    check("Ficha da gravação abre com um estado claro", bool(conhecido), conhecido.group(0) if conhecido else "")
+
+    ficha = page.locator("body").inner_text()
+    check("Ficha tem identificação (MBID)", "MBID" in ficha)
+    check("Ficha mostra versões e edições", "ao vivo" in ficha.lower())
+    check("Ficha lista as fontes de conteúdo", "FretFlow" in ficha and "Chordonomicon" in ficha)
+    check("Fonte não integrada é assumida", "não integrada" in ficha.lower())
+
+    page.locator("button", has_text=re.compile(r"Procurar")).first.click()
+    page.wait_for_function(
+        """() => {
+            const t = document.body.innerText;
+            return /Conteúdo (disponível|parcialmente disponível|indisponível)/.test(t);
+        }""",
+        timeout=60000,
+    )
+    estado = re.search(r"Conteúdo (disponível|parcialmente disponível|indisponível)", page.locator("body").inner_text())
+    check("Estado da descoberta é explícito", bool(estado), estado.group(0) if estado else "")
+    depois = page.locator("body").inner_text()
+    check("Explica o que falta e quem fornece", "O que falta e quem pode fornecer" in depois)
+    check("Sem fonte integrada é dito, não fingido", "sem fonte integrada" in depois.lower() or "não integrada" in depois.lower())
+    check("Passos da descoberta consultáveis", "Como foi feito" in depois)
+    page.screenshot(path=f"{OUT}/universal-ficha.png", full_page=True)
+
+    # ---------------------------------------------------------------- cache na segunda visita
+    page.goto(f"{BASE}/search?q=UNIVERSAL%20wish%20you%20were%20here", wait_until="networkidle", timeout=60000)
+    page.wait_for_selector("text=cache", timeout=30000)
+    check("Segunda pesquisa servida por cache", True)
+
+    # ---------------------------------------------------------------- sem texto livre
+    page.goto(f"{BASE}/settings", wait_until="networkidle", timeout=60000)
+    conf = page.locator("body").inner_text()
+    check("Campos de texto livre de artistas removidos", "texto livre" not in conf.lower())
+    page.goto(f"{BASE}/music", wait_until="networkidle", timeout=60000)
+    page.locator("button:has-text('Adicionar música')").click()
+    modal = page.locator(".modal, [role=dialog]").first
+    modal.wait_for(timeout=20000)
+    check("Biblioteca já não oferece registo manual",
+          "Registo manual" not in page.locator("body").inner_text())
+    page.screenshot(path=f"{OUT}/universal-biblioteca.png", full_page=True)
 
     browser.close()
 

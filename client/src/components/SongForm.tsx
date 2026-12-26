@@ -93,8 +93,8 @@ function splitList(value: string): string[] {
 const DRAFT_KEY = 'fretflow.songDraft'
 
 export function SongForm({
-  initial, tuning, draftKey = DRAFT_KEY,
-}: { initial: SongFormValues; tuning?: string[] | null; draftKey?: string }) {
+  initial, tuning, draftKey = DRAFT_KEY, identityLocked = false,
+}: { initial: SongFormValues; tuning?: string[] | null; draftKey?: string; identityLocked?: boolean }) {
   const [form, setForm] = useState<SongFormValues>(initial)
   const [draftRestored, setDraftRestored] = useState(false)
 
@@ -135,15 +135,31 @@ export function SongForm({
     <div data-song-form>
       <input type="hidden" data-form-state={JSON.stringify(form)} />
       <div className="form-grid">
-        <Field label="Título *">
-          <input className="input" value={form.title} onChange={(e) => set('title', e.target.value)} required placeholder="Nome da música" />
-        </Field>
-        <Field label="Artista">
-          <input className="input" value={form.artist} onChange={(e) => set('artist', e.target.value)} placeholder="Intérprete ou compositor" />
-        </Field>
-        <Field label="Álbum">
-          <input className="input" value={form.album} onChange={(e) => set('album', e.target.value)} />
-        </Field>
+        {identityLocked ? (
+          <>
+            <Field label="Título">
+              <div className="input" style={{ opacity: 0.75, display: 'flex', alignItems: 'center' }}>{form.title || '—'}</div>
+            </Field>
+            <Field label="Artista">
+              <div className="input" style={{ opacity: 0.75, display: 'flex', alignItems: 'center' }}>{form.artist || '—'}</div>
+            </Field>
+            <Field label="Álbum">
+              <div className="input" style={{ opacity: 0.75, display: 'flex', alignItems: 'center' }}>{form.album || '—'}</div>
+            </Field>
+          </>
+        ) : (
+          <>
+            <Field label="Título *">
+              <input className="input" value={form.title} onChange={(e) => set('title', e.target.value)} required placeholder="Nome da música" />
+            </Field>
+            <Field label="Artista">
+              <input className="input" value={form.artist} onChange={(e) => set('artist', e.target.value)} placeholder="Intérprete ou compositor" />
+            </Field>
+            <Field label="Álbum">
+              <input className="input" value={form.album} onChange={(e) => set('album', e.target.value)} />
+            </Field>
+          </>
+        )}
         <Field label="Género">
           <input className="input" value={form.genre} onChange={(e) => set('genre', e.target.value)} placeholder="Rock, Folk, Blues…" />
         </Field>

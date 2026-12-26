@@ -16,6 +16,7 @@ import { ArtistPage } from './pages/Artist'
 import { WorkPage } from './pages/Work'
 import { RhythmsPage } from './pages/Rhythms'
 import { SearchPage } from './pages/Search'
+import { RecordingPage } from './pages/Recording'
 import { BrowsePage, CollectionsPage, CollectionPage, DiscoverPage } from './pages/Browse'
 
 export function App() {
@@ -67,6 +68,7 @@ export function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/explore" element={<DiscoverPage />} />
         <Route path="/search" element={<SearchPage />} />
+        <Route path="/recordings/:mbid" element={<RecordingPage />} />
         <Route path="/artists/:slug" element={<ArtistPage />} />
         <Route path="/works/:id" element={<WorkPage />} />
         <Route path="/rhythms" element={<RhythmsPage />} />

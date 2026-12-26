@@ -1,0 +1,8 @@
+id,label,url,license,commercial_ok,attribution,notes,enabled,created_at
+musicbrainz,MusicBrainz,https://musicbrainz.org,CC0 / dados abertos,t,"Dados de MusicBrainz (musicbrainz.org), disponibilizados sob CC0.","Identificação de artistas, obras e gravações. 1 pedido por segundo, User-Agent obrigatório.",t,2026-12-26 15:25:02.452466+00
+chordonomicon,Chordonomicon,https://github.com/spyroskouvis/chordonomicon,CC BY-NC 4.0,f,"Progressões de acordes: Chordonomicon (Kouvaris et al., 2024), CC BY-NC 4.0.",Não comercial. Sem letras nem tablatura. Só entra quando license_check estiver validado.,t,2026-12-26 15:25:02.452466+00
+openscore-lieder,OpenScore Lieder,https://github.com/OpenScore/Lieder,CC0 1.0,t,Partituras: OpenScore Lieder Corpus (CC0).,MusicXML de canções do séc. XIX com acompanhamento.,t,2026-12-26 15:25:02.452466+00
+mutopia,Mutopia Project,https://www.mutopiaproject.org,Domínio público / CC BY / CC BY-SA,t,"Partituras: Mutopia Project, com a licença indicada em cada peça.",LilyPond e MIDI; MusicXML por conversão.,t,2026-12-26 15:25:02.452466+00
+guitarloot,GuitarLoot,https://guitarloot.org.uk,"Livre, com crédito pedido pelo arranjador",t,Arranjos: GuitarLoot (agradecimento pedido em execução pública).,"Guitarra clássica: Dowland, Holborne e afins, em MusicXML.",t,2026-12-26 15:25:02.452466+00
+user,Ficheiros do utilizador,,Fornecido pelo utilizador,f,Conteúdo fornecido pelo próprio utilizador.,"Áudio, tablatura ou partitura que o utilizador carregou. Nunca é redistribuído.",t,2026-12-26 15:25:02.452466+00
+fretflow,FretFlow,,Interno,t,Conteúdo original FretFlow.,"Acordes, exercícios e arranjos escritos para este projeto.",t,2026-12-26 15:25:02.452466+00

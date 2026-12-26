@@ -23,6 +23,8 @@ import backupRoutes from './routes/backup.js'
 import discoverRoutes from './routes/discover.js'
 import catalogRoutes from './routes/catalog.js'
 import sourceRoutes from './routes/sources.js'
+import searchRoutes from './routes/search.js'
+import discoveryRoutes from './routes/discovery.js'
 import feedRoutes from './routes/feed.js'
 import interestRoutes from './routes/interests.js'
 import { linkLegacyArtists } from './lib/artistLinks.js'
@@ -93,6 +95,8 @@ app.use('/api/backup', backupRoutes)
 app.use('/api/discover', discoverRoutes)
 app.use('/api/catalog', catalogRoutes)
 app.use('/api/sources', sourceRoutes)
+app.use('/api/search', searchRoutes)
+app.use('/api/discovery', discoveryRoutes)
 app.use('/api/feed', feedRoutes)
 app.use('/api/me', interestRoutes)
 

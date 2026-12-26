@@ -1,0 +1,2 @@
+id,user_id,token_hash,csrf_token,user_agent,ip,created_at,last_seen_at,expires_at
+bd110aed-6e5f-4744-accb-96445cf845bd,13754510-92a6-4235-95c2-e82c8b86b645,581e1e5c70963e05025a663a3c68c08d91cb12f2b75469bc31bca1d2ae4205de,00f8bd95a9f88f553ee7421d002b0531,"Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36",10.29.87.5,2026-12-26 11:02:49.321222+00,2026-12-26 15:54:08.204618+00,2027-01-25 11:02:49.308+00

@@ -37,7 +37,6 @@ export function MyMusicPage() {
   const favorite = params.get('favorite') === 'true'
   const sort = params.get('sort') ?? 'updated'
   const [createOpen, setCreateOpen] = useState(params.get('new') === '1')
-  const [createMode, setCreateMode] = useState<'catalog' | 'manual'>('catalog')
 
   const query = useMemo(() => {
     const qs = new URLSearchParams()
@@ -148,7 +147,7 @@ export function MyMusicPage() {
         <div>
           <h1>A Minha Música</h1>
           <p>
-            Biblioteca pessoal guardada em PostgreSQL. Adiciona qualquer música manualmente — não depende de catálogos externos.
+            Biblioteca pessoal guardada em PostgreSQL. As músicas entram por identificação real — escolhe o artista e a música nos resultados.
           </p>
         </div>
         <div className="page-head-actions">
@@ -268,35 +267,23 @@ export function MyMusicPage() {
         footer={(
           <>
             <button className="btn" onClick={() => { setCreateOpen(false); updateParam('new', null) }} disabled={busy}>Fechar</button>
-            {createMode === 'manual' && (
-              <button className="btn primary" onClick={() => void create()} disabled={busy}>
-                {busy ? 'A guardar…' : 'Guardar na base de dados'}
-              </button>
-            )}
+            <button className="btn primary" onClick={() => { setCreateOpen(false); updateParam('new', null); navigate('/search') }}>
+              Pesquisar catálogo universal
+            </button>
           </>
         )}
       >
-        <div className="tabs-row">
-          <button className={`tab-chip ${createMode === 'catalog' ? 'active' : ''}`} onClick={() => setCreateMode('catalog')}>
-            Pesquisar no catálogo
-          </button>
-          <button className={`tab-chip ${createMode === 'manual' ? 'active' : ''}`} onClick={() => setCreateMode('manual')}>
-            Registo manual
-          </button>
-        </div>
-        {createMode === 'catalog' ? (
-          <WorkPicker onAdded={(song) => {
-            const id = (song as { id?: string } | null)?.id
-            setCreateOpen(false)
-            updateParam('new', null)
-            if (id) void navigate(`/songs/${id}`)
-            else songs.reload()
-          }} />
-        ) : (
-          <div ref={formRef}>
-            <SongForm initial={emptySongForm()} tuning={defaultInstrument?.tuning ?? null} draftKey="fretflow.songDraft" />
-          </div>
-        )}
+        <WorkPicker onAdded={(song) => {
+          const id = (song as { id?: string } | null)?.id
+          setCreateOpen(false)
+          updateParam('new', null)
+          if (id) void navigate(`/songs/${id}`)
+          else songs.reload()
+        }} />
+        <p className="tiny muted" style={{ marginTop: 12, marginBottom: 0 }}>
+          Não encontras a música? Usa a <a href="/search" onClick={(e) => { e.preventDefault(); setCreateOpen(false); updateParam('new', null); navigate('/search') }}>pesquisa universal</a>{' '}
+          — artistas, álbuns e gravações de todas as épocas, com identificação da versão.
+        </p>
       </Modal>
 
       <Modal
@@ -315,7 +302,7 @@ export function MyMusicPage() {
       >
         <div ref={formRef}>
           {editSong && (
-            <SongForm initial={songToForm(editSong)} tuning={editSong.tuning} draftKey="fretflow.songDraftEdit" />
+            <SongForm initial={songToForm(editSong)} tuning={editSong.tuning} draftKey="fretflow.songDraftEdit" identityLocked />
           )}
         </div>
       </Modal>

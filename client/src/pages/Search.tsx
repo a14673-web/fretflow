@@ -1,33 +1,85 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { get, post } from '../lib/api'
 import { errorMessage, useApp } from '../lib/store'
-import { Loading, InlineError, Card } from '../components/ui'
-import { Cover, DifficultyPill, KindPill } from '../components/discovery'
+import { Loading, InlineError, Card, InfoNote } from '../components/ui'
+import { Cover, KindPill } from '../components/discovery'
 
-type Group = { type: string; label: string; items: Record<string, any>[] }
-
-type Candidate = {
-  kind: string
-  mbWorkId: string | null
-  mbRecordingId: string | null
-  workId: string | null
-  recordingId: string | null
+type Item = {
+  type: 'recording' | 'artist' | 'album'
+  provider: string
+  mbid: string | null
   title: string
-  artist: string | null
-  year: number | null
-  durationMs: number | null
-  versionCount?: number
-  match?: { total: number; titleScore: number; artistScore: number }
+  artist?: string | null
+  album?: string | null
+  year?: number | null
+  durationMs?: number | null
+  coverUrl?: string | null
+  variant?: string | null
+  variantNote?: string | null
+  primaryType?: string | null
+  country?: string | null
+  genres?: string[]
+  isrcs?: string[]
+  sources?: string[]
+  editions?: { mbid: string; title: string; note: string | null; provider: string | null }[]
+  score?: number
 }
 
-type CatalogResult = {
-  cached: boolean
-  ambiguous: boolean
-  versions?: number
-  margin: number
-  best: Candidate | null
-  candidates: Candidate[]
+type UniversalResponse = {
+  query: string
+  recordings: Item[]
+  artists: Item[]
+  albums: Item[]
+  counts: { recordings: number; artists: number; albums: number }
+  providers: { id: string; ok: boolean; configured: boolean; cached: boolean; ms: number; error: string | null }[]
+  partial: boolean
+  notice: string | null
+  attribution: string
+}
+
+type InternalGroup = { type: string; label: string; items: Record<string, any>[] }
+
+const VARIANT_LABEL: Record<string, string> = {
+  live: 'ao vivo',
+  acoustic: 'acústica',
+  instrumental: 'instrumental',
+  demo: 'demo',
+  remix: 'remix',
+  cover: 'capa',
+  original: 'original',
+}
+
+function formatDuration(ms?: number | null) {
+  if (!ms || ms <= 0) return null
+  const total = Math.round(ms / 1000)
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
+}
+
+/**
+ * Capa: a imagem da fonte fica por cima das iniciais geradas localmente.
+ * Se a fonte não responder (ou o álbum não tiver capa), as iniciais continuam
+ * visíveis — nunca aparece um quadrado vazio à espera de rede.
+ */
+function CoverArt({ item, size = 48 }: { item: Item; size?: number }) {
+  const [broken, setBroken] = useState(false)
+  const radius = item.type === 'artist' ? size / 2 : 8
+  return (
+    <div style={{ position: 'relative', width: size, height: size, flex: '0 0 auto' }}>
+      <Cover title={item.title} size={size} radius={radius} />
+      {item.coverUrl && !broken && (
+        <img
+          src={item.coverUrl}
+          alt=""
+          width={size}
+          height={size}
+          loading="lazy"
+          onError={() => setBroken(true)}
+          style={{ position: 'absolute', inset: 0, borderRadius: radius, objectFit: 'cover' }}
+        />
+      )}
+    </div>
+  )
 }
 
 export function SearchPage() {
@@ -35,103 +87,115 @@ export function SearchPage() {
   const initial = params.get('q') ?? ''
   const [term, setTerm] = useState(initial)
   const [query, setQuery] = useState(initial)
-  const [groups, setGroups] = useState<Group[]>([])
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const { toast } = useApp()
-  const [catalog, setCatalog] = useState<CatalogResult | null>(null)
-  const [catalogBusy, setCatalogBusy] = useState(false)
-  const [catalogNote, setCatalogNote] = useState<string | null>(null)
+  const [universal, setUniversal] = useState<UniversalResponse | null>(null)
+  const [groups, setGroups] = useState<InternalGroup[]>([])
+  const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState<string | null>(null)
+  const [internalLoading, setInternalLoading] = useState(false)
   const [added, setAdded] = useState<Record<string, boolean>>({})
+  const { toast } = useApp()
+  const navigate = useNavigate()
+  const lastQuery = useRef('')
 
-  // debounce da pesquisa
   useEffect(() => {
-    const t = window.setTimeout(() => setQuery(term.trim()), 260)
+    const t = window.setTimeout(() => setQuery(term.trim()), 300)
     return () => window.clearTimeout(t)
   }, [term])
 
+  // 1. Pesquisa universal (fontes externas): mais lenta, com cache no servidor.
   useEffect(() => {
-    if (!query) { setGroups([]); return }
+    if (!query || query.length < 2) { setUniversal(null); setNote(null); return }
     let alive = true
-    setLoading(true)
-    setError(null)
-    get<{ groups: Group[] }>(`/discover/search?q=${encodeURIComponent(query)}`)
-      .then((res) => { if (alive) { setGroups(res.groups); setParams({ q: query }, { replace: true }) } })
-      .catch((err) => { if (alive) setError(errorMessage(err)) })
-      .finally(() => { if (alive) setLoading(false) })
+    setBusy(true)
+    setNote(null)
+    lastQuery.current = query
+    setParams({ q: query }, { replace: true })
+    get<UniversalResponse>(`/search?q=${encodeURIComponent(query)}`)
+      .then((res) => { if (alive && lastQuery.current === query) setUniversal(res) })
+      .catch((err: any) => {
+        if (!alive) return
+        setUniversal(null)
+        setNote(err?.status === 503
+          ? 'As fontes musicais estão a abrandar pedidos. Tenta novamente dentro de instantes — os resultados ficam guardados.'
+          : 'Não foi possível consultar as fontes musicais agora.')
+      })
+      .finally(() => { if (alive) setBusy(false) })
     return () => { alive = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query])
 
-  // Identificação no catálogo musical externo. Vai mais devagar do que a pesquisa
-  // interna porque a fonte tem limite de 1 pedido por segundo; o servidor guarda
-  // em cache, por isso repetir a mesma pesquisa não gasta quota.
+  // 2. Pesquisa interna (biblioteca, acordes, ritmos, exercícios): rápida e local.
   useEffect(() => {
-    if (!query || query.length < 3) { setCatalog(null); setCatalogNote(null); return }
+    if (!query) { setGroups([]); return }
     let alive = true
-    const t = window.setTimeout(() => {
-      setCatalogBusy(true)
-      setCatalogNote(null)
-      get<CatalogResult>(`/catalog/search?q=${encodeURIComponent(query)}`)
-        .then((res) => { if (alive) setCatalog(res) })
-        .catch((err: any) => {
-          if (!alive) return
-          setCatalog(null)
-          if (err?.status === 503) setCatalogNote('A fonte musical está a abrandar pedidos. Tenta novamente dentro de instantes — os resultados ficam guardados.')
-          else setCatalogNote('Não foi possível consultar o catálogo musical agora.')
-        })
-        .finally(() => { if (alive) setCatalogBusy(false) })
-    }, 600)
-    return () => { alive = false; window.clearTimeout(t) }
+    setInternalLoading(true)
+    get<{ groups: InternalGroup[] }>(`/discover/search?q=${encodeURIComponent(query)}`)
+      .then((res) => { if (alive) setGroups(res.groups) })
+      .catch(() => { if (alive) setGroups([]) })
+      .finally(() => { if (alive) setInternalLoading(false) })
+    return () => { alive = false }
   }, [query])
 
-  const addFromCatalog = async (c: Candidate) => {
+  // Marca o que já está na biblioteca antes de o utilizador clicar.
+  useEffect(() => {
+    const mbids = (universal?.recordings ?? []).map((r) => r.mbid).filter((m): m is string => Boolean(m))
+    if (!mbids.length) return
+    let alive = true
+    get<{ mbids: string[] }>(`/songs/library-index?mbids=${mbids.join(',')}`)
+      .then((res) => {
+        if (!alive || !res.mbids?.length) return
+        setAdded((prev) => ({ ...prev, ...Object.fromEntries(res.mbids.map((m) => [m, true])) }))
+      })
+      .catch(() => { /* sem pré-marcação: o botão continua disponível */ })
+    return () => { alive = false }
+  }, [universal])
+
+  const suggestions = useMemo(
+    () => ['Nirvana', 'Pink Floyd', 'Queen', 'The Beatles', 'Caetano Veloso', 'Bach'],
+    [],
+  )
+
+  const addRecording = async (item: Item) => {
     try {
       await post('/songs', {
-        title: c.title,
-        artist: c.artist ?? undefined,
-        musicWorkMbid: c.mbWorkId ?? undefined,
-        musicWorkId: c.workId ?? undefined,
+        title: item.title,
+        artist: item.artist ?? undefined,
+        musicRecordingMbid: item.mbid ?? undefined,
+        sourceUrl: item.mbid ? `https://musicbrainz.org/recording/${item.mbid}` : undefined,
         status: 'want',
       })
-      setAdded((prev) => ({ ...prev, [c.mbRecordingId ?? c.title]: true }))
-      toast(`«${c.title}» adicionada à tua biblioteca.`, 'success')
+      setAdded((prev) => ({ ...prev, [item.mbid ?? item.title]: true }))
+      toast(`«${item.title}» adicionada à tua biblioteca.`, 'success')
     } catch (err: any) {
-      // 409 = já existe na biblioteca. Do ponto de vista do utilizador, está lá.
       if (err?.status === 409) {
-        setAdded((prev) => ({ ...prev, [c.mbRecordingId ?? c.title]: true }))
-        toast(`«${c.title}» já está na tua biblioteca.`, 'info')
+        setAdded((prev) => ({ ...prev, [item.mbid ?? item.title]: true }))
+        toast(`«${item.title}» já está na tua biblioteca.`, 'info')
         return
       }
       toast(errorMessage(err), 'error')
     }
   }
 
-  const suggestions = useMemo(
-    () => ['Nirvana', 'Pink Floyd', 'Smoke on the Water', 'Am', 'pentatónica', 'Batida 4/4'],
-    [],
-  )
+  const searchFor = (text: string) => { setTerm(text); setQuery(text) }
 
-  const followArtist = async (slug: string) => {
-    try {
-      const { post } = await import('../lib/api')
-      await post('/me/artists', { slug, origin: 'search' })
-      toast('Artista adicionado aos teus favoritos.', 'success')
-    } catch (err) { toast(errorMessage(err), 'error') }
-  }
+  const empty = query && !busy && !internalLoading && !note &&
+    universal && !universal.counts.recordings && !universal.counts.artists && !universal.counts.albums && !groups.length
 
   return (
-    <div className="stack" style={{ gap: 18 }}>
+    <div className="stack" style={{ gap: 16 }}>
       <div className="page-head">
         <div>
           <h1>Pesquisar</h1>
-          <p className="sub">Artistas, músicas, riffs, solos, acordes, escalas, ritmos e exercícios — resultados selecionáveis.</p>
+          <p className="sub">
+            Qualquer música, artista ou álbum. Escolhe nos resultados — nunca é texto livre.
+          </p>
         </div>
       </div>
 
       <div className="search-input-wrap">
         <input
-          className="input" autoFocus placeholder="Escreve o nome de um artista, uma música, um acorde…"
+          className="input" autoFocus
+          placeholder="Nome de uma música, artista ou álbum…"
           value={term} onChange={(e) => setTerm(e.target.value)}
           style={{ fontSize: '1rem', padding: '12px 14px' }}
         />
@@ -141,150 +205,171 @@ export function SearchPage() {
         <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
           <span className="tiny muted">Experimenta:</span>
           {suggestions.map((s) => (
-            <button key={s} className="tab-chip" onClick={() => { setTerm(s); setQuery(s) }}>{s}</button>
+            <button key={s} className="tab-chip" onClick={() => searchFor(s)}>{s}</button>
           ))}
         </div>
       )}
 
-      {loading && <Loading rows={3} />}
-      {error && <InlineError message={error} />}
+      {busy && <Loading rows={2} />}
+      {note && <InfoNote>{note}</InfoNote>}
 
-      {(catalogBusy || catalog || catalogNote) && query.length >= 3 && (
-        <Card>
-          <div className="row between" style={{ marginBottom: 8, gap: 10 }}>
-            <div style={{ fontWeight: 600 }}>Catálogo musical</div>
-            <span className="tiny muted">
-              {catalog?.cached ? 'em cache' : catalogBusy ? 'a consultar…' : 'MusicBrainz'}
-            </span>
+      {universal && (
+        <>
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+            {universal.providers.map((p) => (
+              <span key={p.id} className={`pill ${p.ok ? 'pill-lib' : 'pill-muted'}`}
+                title={p.error ?? `${p.ms} ms`}>
+                {p.id}{p.configured ? (p.ok ? (p.cached ? ' · cache' : ' · ok') : ' · falhou') : ' · não configurada'}
+              </span>
+            ))}
+            {universal.partial && <span className="tiny muted">{universal.notice}</span>}
           </div>
 
-          {catalogNote && <p className="muted" style={{ fontSize: '0.85rem', margin: 0 }}>{catalogNote}</p>}
-
-          {catalog && !catalog.candidates.length && !catalogNote && (
-            <p className="muted" style={{ fontSize: '0.85rem', margin: 0 }}>
-              Sem resultados no catálogo musical para esta pesquisa.
-            </p>
-          )}
-
-          {catalog && catalog.candidates.length > 0 && (
-            <div className="stack" style={{ gap: 8 }}>
-              {catalog.candidates.slice(0, 5).map((c) => {
-                const key = c.mbRecordingId ?? c.title
-                return (
-                  <div key={key} className="row between" style={{ gap: 10 }}>
+          {universal.counts.artists > 0 && (
+            <Card>
+              <div className="row between" style={{ marginBottom: 10 }}>
+                <div style={{ fontWeight: 600 }}>Artistas</div>
+                <span className="tiny muted">{universal.counts.artists}</span>
+              </div>
+              <div className="stack" style={{ gap: 8 }}>
+                {universal.artists.map((a) => (
+                  <div key={`${a.provider}:${a.mbid ?? a.title}`} className="row between" style={{ gap: 10 }}>
                     <div className="row" style={{ gap: 10, minWidth: 0 }}>
-                      <Cover title={c.title} size={40} radius={8} />
+                      <CoverArt item={a} size={44} />
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ fontSize: '0.92rem', fontWeight: 500 }}>
-                          {c.title}
-                          {c.mbWorkId === catalog.best?.mbWorkId && catalog.best?.mbRecordingId === c.mbRecordingId && (
-                            <span className="pill pill-lib" style={{ marginLeft: 8 }}>identificada</span>
-                          )}
-                        </div>
+                        <div style={{ fontSize: '0.94rem', fontWeight: 500 }}>{a.title}</div>
                         <div className="tiny muted">
-                          {c.artist ?? 'artista desconhecido'}
-                          {c.year ? ` · ${c.year}` : ''}
-                          {c.durationMs ? ` · ${Math.round(c.durationMs / 1000 / 60)} min` : ''}
-                          {(c.versionCount ?? 1) > 1 ? ` · ${c.versionCount} versões` : ''}
+                          {[a.country, (a.genres ?? []).slice(0, 2).join(' · '), a.provider].filter(Boolean).join(' · ')}
                         </div>
                       </div>
                     </div>
-                    <div className="row" style={{ gap: 6 }}>
-                      {added[key] ? (
-                        <span className="pill pill-lib">na biblioteca</span>
-                      ) : (
-                        <button className="btn tiny" onClick={() => void addFromCatalog(c)}>Adicionar</button>
-                      )}
-                    </div>
+                    <button className="btn tiny" onClick={() => searchFor(a.title)}>Ver músicas</button>
                   </div>
-                )
-              })}
-              {catalog.ambiguous && (
-                <p className="tiny muted" style={{ margin: 0 }}>
-                  Há mais do que uma correspondência provável (margem {catalog.margin}). Confirma o artista antes de praticar.
-                </p>
-              )}
-              <p className="tiny muted" style={{ margin: 0 }}>
-                Identificação por MusicBrainz (CC0). Só metadados: acordes e tablatura aparecem
-                quando existir fonte legítima para a obra.
+                ))}
+              </div>
+            </Card>
+          )}
+
+          {universal.counts.albums > 0 && (
+            <Card>
+              <div className="row between" style={{ marginBottom: 10 }}>
+                <div style={{ fontWeight: 600 }}>Álbuns</div>
+                <span className="tiny muted">{universal.counts.albums}</span>
+              </div>
+              <div className="stack" style={{ gap: 8 }}>
+                {universal.albums.map((al) => (
+                  <div key={`${al.provider}:${al.mbid ?? al.title}`} className="row between" style={{ gap: 10 }}>
+                    <div className="row" style={{ gap: 10, minWidth: 0 }}>
+                      <CoverArt item={al} size={44} />
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: '0.94rem', fontWeight: 500 }}>{al.title}</div>
+                        <div className="tiny muted">
+                          {[al.artist, al.year, al.primaryType, al.provider].filter(Boolean).join(' · ')}
+                        </div>
+                      </div>
+                    </div>
+                    <button className="btn tiny" onClick={() => searchFor(`${al.artist ?? ''} ${al.title}`.trim())}>
+                      Ver faixas
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
+
+          {universal.counts.recordings > 0 && (
+            <Card>
+              <div className="row between" style={{ marginBottom: 10 }}>
+                <div style={{ fontWeight: 600 }}>Gravações e versões</div>
+                <span className="tiny muted">{universal.counts.recordings}</span>
+              </div>
+              <div className="stack" style={{ gap: 10 }}>
+                {universal.recordings.map((r) => {
+                  const key = r.mbid ?? r.title
+                  const duration = formatDuration(r.durationMs)
+                  return (
+                    <div key={`${r.provider}:${key}`} className="row between" style={{ gap: 10 }}>
+                      <div className="row" style={{ gap: 10, minWidth: 0 }}>
+                        <CoverArt item={r} size={44} />
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontSize: '0.94rem', fontWeight: 500 }}>
+                            {r.title}
+                            {r.variant && r.variant !== 'original' && (
+                              <span className="pill pill-muted" style={{ marginLeft: 8 }}>
+                                {VARIANT_LABEL[r.variant] ?? r.variant}
+                              </span>
+                            )}
+                            {r.variantNote === 'remaster' && (
+                              <span className="tiny muted" style={{ marginLeft: 6 }}>remaster</span>
+                            )}
+                          </div>
+                          <div className="tiny muted">
+                            {[r.artist, r.album, r.year, duration].filter(Boolean).join(' · ')}
+                          </div>
+                          {(r.editions?.length ?? 0) > 0 && (
+                            <div className="tiny muted" style={{ opacity: 0.85 }}>
+                              também: {(r.editions ?? []).map((e) => e.title).join(' · ')}
+                            </div>
+                          )}
+                          <div className="tiny muted" style={{ opacity: 0.7 }}>
+                            {r.mbid ? `MBID ${r.mbid.slice(0, 8)}…` : r.provider}
+                            {(r.sources?.length ?? 0) > 1 ? ` · ${r.sources?.join(' + ')}` : ''}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="row" style={{ gap: 6 }}>
+                        {added[key] ? (
+                          <span className="pill pill-lib">na biblioteca</span>
+                        ) : (
+                          <button className="btn tiny" onClick={() => void addRecording(r)}>Adicionar</button>
+                        )}
+                        {r.mbid && (
+                          <button className="btn tiny" onClick={() => navigate(`/recordings/${r.mbid}`)}>Abrir</button>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+              <p className="tiny muted" style={{ margin: '10px 0 0' }}>{universal.attribution}</p>
+            </Card>
+          )}
+
+          {empty && (
+            <Card>
+              <div style={{ fontWeight: 600, marginBottom: 6 }}>Nada encontrado para “{query}”.</div>
+              <p className="muted" style={{ fontSize: '0.88rem', margin: 0 }}>
+                Nenhuma fonte devolveu resultados. Confirma o nome ou tenta só o artista.
               </p>
-            </div>
+            </Card>
           )}
-        </Card>
+        </>
       )}
 
-      {!loading && query && !groups.length && !error && (
+      {groups.length > 0 && (
         <Card>
-          <div style={{ fontWeight: 600, marginBottom: 6 }}>Nada encontrado para “{query}”.</div>
-          <p className="muted" style={{ fontSize: '0.88rem', margin: 0 }}>
-            O catálogo só inclui artistas e obras de referência e material original/de domínio público.
-            Se a música não existir aqui, podes adicioná-la manualmente em «A Minha Música» — fica marcada
-            como registo manual.
-          </p>
+          <div className="row between" style={{ marginBottom: 10 }}>
+            <div style={{ fontWeight: 600 }}>No FretFlow</div>
+            <span className="tiny muted">biblioteca, acordes, ritmos e exercícios</span>
+          </div>
+          <div className="stack" style={{ gap: 6 }}>
+            {groups.flatMap((g) => g.items.slice(0, 4).map((item) => (
+              <button
+                key={`${g.type}:${item.id ?? item.slug ?? item.name}`}
+                className="row between"
+                style={{ background: 'none', border: 0, color: 'inherit', padding: '4px 0', cursor: item.href ? 'pointer' : 'default' }}
+                onClick={() => item.href && navigate(item.href)}
+              >
+                <span className="row" style={{ gap: 8 }}>
+                  <KindPill kind={g.type === 'work' ? item.kind : undefined} />
+                  <span style={{ fontSize: '0.9rem' }}>{item.name ?? item.title}</span>
+                </span>
+                <span className="tiny muted">{g.label}</span>
+              </button>
+            )))}
+          </div>
         </Card>
       )}
-
-      {groups.map((group) => (
-        <Card key={group.type}>
-          <div className="row between" style={{ marginBottom: 10 }}>
-            <div style={{ fontWeight: 600 }}>{group.label}</div>
-            <span className="tiny muted">{group.items.length}</span>
-          </div>
-
-          {group.type === 'artist' && (
-            <div className="stack" style={{ gap: 8 }}>
-              {group.items.map((a) => (
-                <div key={a.slug} className="row between" style={{ gap: 10 }}>
-                  <Link to={`/artists/${a.slug}`} className="row" style={{ gap: 10, textDecoration: 'none', color: 'inherit', minWidth: 0 }}>
-                    <Cover title={a.name} size={40} radius={20} />
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: '0.92rem', fontWeight: 500 }}>{a.name}</div>
-                      <div className="tiny muted">{(a.genres ?? []).join(' · ')} {a.songCount ? `· ${a.songCount} obras` : ''}</div>
-                    </div>
-                  </Link>
-                  <div className="row" style={{ gap: 6 }}>
-                    {a.followed ? <span className="pill pill-lib">a seguir</span> : (
-                      <button className="btn tiny" onClick={() => void followArtist(a.slug)}>Seguir</button>
-                    )}
-                    <Link to={`/artists/${a.slug}`} className="btn tiny">Abrir</Link>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {(group.type === 'work') && (
-            <div className="stack" style={{ gap: 8 }}>
-              {group.items.map((w) => (
-                <Link key={w.id} to={`/works/${w.id}`} className="row between" style={{ textDecoration: 'none', color: 'inherit', gap: 10 }}>
-                  <div className="row" style={{ gap: 10, minWidth: 0 }}>
-                    <Cover title={w.title} size={40} radius={8} kind={w.kind} />
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: '0.92rem', fontWeight: 500 }}>{w.title}</div>
-                      <div className="tiny muted">{w.artist}{w.year ? ` · ${w.year}` : ''}</div>
-                    </div>
-                  </div>
-                  <div className="row" style={{ gap: 6 }}>
-                    <KindPill kind={w.kind} />
-                    <DifficultyPill difficulty={w.difficulty} />
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-
-          {(group.type === 'library' || group.type === 'chord' || group.type === 'scale' || group.type === 'rhythm' || group.type === 'exercise') && (
-            <div className="stack" style={{ gap: 6 }}>
-              {group.items.map((item) => (
-                <Link key={item.id} to={item.href ?? '#'} className="row between" style={{ textDecoration: 'none', color: 'inherit' }}>
-                  <span style={{ fontSize: '0.9rem' }}>{item.name ?? item.title}</span>
-                  <span className="tiny muted">{item.status ?? item.category ?? group.label}</span>
-                </Link>
-              ))}
-            </div>
-          )}
-        </Card>
-      ))}
     </div>
   )
 }

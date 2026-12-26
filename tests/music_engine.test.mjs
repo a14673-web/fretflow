@@ -49,13 +49,13 @@ log('Migração 003 criou as 12 tabelas do motor musical',
 const chordCount = Number(psql('select count(*) from chords'))
 const sourcesRows = psql('select count(*) from sources')
 log('Tabelas antigas intactas (181 acordes preservados)', chordCount === 181, `chords=${chordCount}`)
-log('Fontes semeadas com licença e flag comercial', Number(sourcesRows) === 7, `${sourcesRows} fontes`)
+log('Fontes semeadas com licença e flag comercial', Number(sourcesRows) === 8, `${sourcesRows} fontes`)
 
 const nc = psql("select string_agg(id, ',') from sources where commercial_ok = false")
 log('Chordonomicon marcado como não comercial', nc.includes('chordonomicon'), nc)
 
 const migrations = psql('select name from schema_migrations order by name').split('\n').join(',')
-log('Migrações registadas em ordem', migrations === '001_init.sql,002_discovery.sql,003_music_engine.sql,004_recording_year.sql', migrations)
+log('Migrações registadas em ordem', migrations === '001_init.sql,002_discovery.sql,003_music_engine.sql,004_recording_year.sql,005_universal_catalog.sql', migrations)
 
 // ---------------------------------------------------------------- autenticação e /api/sources
 
@@ -70,7 +70,7 @@ log('Conta criada', setup.status === 201 && Boolean(csrf))
 const sources = await call('/api/sources'.replace('/api', ''))
 const src = sources.json
 log('/api/sources devolve a lista com atribuições',
-  src?.sources?.length === 7 && src.sources.every((s) => s.license && s.attribution),
+  src?.sources?.length === 8 && src.sources.every((s) => s.license && s.attribution),
   src?.sources?.map((s) => s.id).join(','))
 log('/api/sources avisa das fontes não comerciais',
   Array.isArray(src?.nonCommercialSources) && src.nonCommercialSources.includes('chordonomicon') && Boolean(src.notice))
